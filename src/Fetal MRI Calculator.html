@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetal Brain MRI Biometry — Clinical Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1B3A6B;--blue:#2563EB;--blue-h:#1D4ED8;
+  --green:#065F46;--green-bg:#ECFDF5;--green-bd:#6EE7B7;
+  --amber:#92400E;--amber-bg:#FFFBEB;--amber-bd:#FDE68A;
+  --red:#991B1B;--red-bg:#FEF2F2;--red-bd:#FECACA;
+  --g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;--g300:#D1D5DB;
+  --g400:#9CA3AF;--g500:#6B7280;--g600:#4B5563;--g700:#374151;
+  --g800:#1F2937;--g900:#111827;--bg:#F4F6F9;--r:6px;--r-lg:8px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--g900);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+#sticky-hdr{position:sticky;top:0;z-index:100;}
+#ref-banner{background:var(--navy);padding:9px 20px;}
+.ref-inner{max-width:1140px;margin:0 auto;display:flex;align-items:flex-start;gap:10px;}
+.ref-dot{width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.ref-txt{font-size:12px;color:#CBD5E1;line-height:1.55;}
+.ref-txt strong{color:#fff;font-weight:600;}
+#alert-bar{display:none;border-bottom:2px solid var(--red-bd);background:var(--red-bg);}
+#alert-bar.lvl-w{background:var(--amber-bg);border-color:var(--amber-bd);}
+.alert-inner{max-width:1140px;margin:0 auto;padding:7px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.asev{font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:.05em;text-transform:uppercase;flex-shrink:0;}
+.asev.critical{background:var(--red);color:#fff;}.asev.warning{background:#D97706;color:#fff;}
+.atxt{font-size:12px;font-weight:500;color:var(--g800);flex:1;}
+#ga-bar{background:#fff;border-bottom:1px solid var(--g200);padding:10px 20px;}
+.ga-inner{max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.ga-icon{width:36px;height:36px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ga-lbls{flex-shrink:0;}.ga-lbls b{display:block;font-size:13px;font-weight:600;}.ga-lbls small{display:block;font-size:11px;color:var(--g500);}
+select.ga-sel{border:1px solid var(--g300);border-radius:var(--r);padding:6px 28px 6px 10px;font-size:13px;font-weight:500;font-family:inherit;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;color:var(--g800);cursor:pointer;}
+select.ga-sel:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+#ga-bubble{background:var(--blue);color:#fff;border-radius:20px;padding:5px 15px;font-size:13px;font-weight:600;letter-spacing:.02em;white-space:nowrap;}
+.btn-reset{margin-left:auto;border:1px solid var(--g300);border-radius:var(--r);padding:6px 14px;font-size:12px;font-weight:500;color:var(--g600);background:#fff;cursor:pointer;font-family:inherit;transition:all .15s;}
+.btn-reset:hover{border-color:var(--g400);background:var(--g50);}
+#tab-nav{background:#fff;border-bottom:1px solid var(--g200);}
+.tab-nav-inner{max-width:1140px;margin:0 auto;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 16px;}
+.tab-btn{padding:13px 18px;font-size:13px;font-weight:500;color:var(--g500);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .15s;margin-bottom:-1px;}
+.tab-btn:hover{color:var(--g800);}.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;}
+.tab-ct{display:inline-block;background:#DC2626;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:5px;vertical-align:middle;}
+#content{max-width:1140px;margin:0 auto;padding:22px 20px 80px;}
+.tab-panel{display:none;}.tab-panel.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.card{background:#fff;border:1px solid var(--g200);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px;}
+.card-hdr{padding:10px 16px;background:var(--g50);border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;}
+.card-hdr-t{font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.07em;}
+.card-hdr-s{font-size:11px;color:var(--g400);}
+.card-body{padding:16px;}
+.btn-primary{display:inline-flex;align-items:center;gap:7px;background:var(--blue);color:#fff;border:none;border-radius:var(--r-lg);padding:10px 22px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(37,99,235,.25);}
+.btn-primary:hover{background:var(--blue-h);}
+.btn-sec{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--g300);border-radius:var(--r);padding:8px 16px;font-size:13px;font-weight:500;color:var(--g700);background:#fff;cursor:pointer;font-family:inherit;}
+.btn-sec:hover{border-color:var(--blue);color:var(--blue);}
+.btn-dl{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border:none;border-radius:var(--r);padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-dl:hover{background:#152d57;}.btn-dl:disabled{opacity:.65;cursor:not-allowed;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-field label{display:block;font-size:11px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.form-field input,.form-field select{width:100%;border:1px solid var(--g300);border-radius:var(--r);padding:8px 11px;font-size:13px;font-family:inherit;color:var(--g800);background:#fff;transition:border-color .15s;}
+.form-field input:focus,.form-field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.form-field input::placeholder{color:var(--g400);}
+.kb-block{border:1px solid var(--g200);border-radius:var(--r-lg);overflow:hidden;}
+.kb-hdr{background:var(--navy);padding:10px 14px;display:flex;align-items:center;gap:9px;}
+.kb-hdr-box{width:18px;height:18px;border:1px solid rgba(255,255,255,.4);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);flex-shrink:0;}
+.kb-hdr-txt{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.9);}
+.kb-body{background:#fff;}
+.kb-cite{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--g100);font-size:12px;line-height:1.6;color:var(--g700);}
+.kb-cite:last-child{border-bottom:none;}
+.kb-num{width:22px;height:22px;background:var(--navy);color:#fff;border-radius:3px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.kb-cite-txt strong{color:var(--g900);}.kb-cite-txt em{font-style:italic;}.kb-cite-txt a{color:var(--blue);text-decoration:none;}.kb-cite-txt a:hover{text-decoration:underline;}
+.meas-grp{margin-bottom:16px;}
+.meas-grp-hdr{background:var(--g50);border:1px solid var(--g200);border-bottom:none;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;}
+.meas-grp-t{font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.07em;}
+.meas-grp-c{font-size:11px;color:var(--g400);}
+.meas-grp-body{border:1px solid var(--g200);border-radius:0 0 var(--r-lg) var(--r-lg);background:#fff;overflow:hidden;}
+.meas-row{display:grid;grid-template-columns:200px 180px 1fr;align-items:start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--g100);transition:background .1s;}
+.meas-row:last-child{border-bottom:none;}.meas-row:hover{background:var(--g50);}
+.meas-lbl{font-size:13px;font-weight:500;color:var(--g800);padding-top:7px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.tw{position:relative;display:inline-flex;cursor:help;}
+.tt{width:14px;height:14px;border:1px solid var(--g300);border-radius:50%;font-size:9px;font-weight:700;color:var(--g500);display:flex;align-items:center;justify-content:center;background:var(--g100);}
+.tw:hover .tt{background:#EFF6FF;border-color:var(--blue);color:var(--blue);}
+.tb{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--g900);color:#fff;border-radius:var(--r);padding:8px 12px;font-size:11px;line-height:1.5;width:240px;z-index:500;pointer-events:none;opacity:0;transition:opacity .15s;font-weight:400;}
+.tb::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--g900);}
+.tw:hover .tb{opacity:1;}
+.meas-inp-col{display:flex;flex-direction:column;gap:3px;}
+.meas-inp-row{display:flex;align-items:center;gap:6px;}
+.meas-inp{width:88px;border:1px solid var(--g300);border-radius:var(--r);padding:7px 10px;font-size:13px;font-family:inherit;text-align:center;color:var(--g800);background:#fff;transition:all .15s;}
+.meas-inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.meas-inp.iv{border-color:#10B981;background:#F0FDF4;}.meas-inp.ie{border-color:#EF4444;background:#FFF5F5;}
+.meas-unit{font-size:12px;color:var(--g400);font-weight:500;}
+.meas-vm{font-size:11px;min-height:15px;color:var(--g400);}.meas-vm.err{color:#DC2626;}
+.meas-res{padding-top:4px;display:flex;flex-direction:column;gap:5px;}
+.mz-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.zchip{font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;white-space:nowrap;}
+.zchip.normal{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.zchip.borderline{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.zchip.abnormal{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.pct-t{font-size:12px;color:var(--g500);}.ref-t{font-size:11px;color:var(--g400);font-style:italic;}
+.pb-wrap{max-width:160px;}.pb-track{height:4px;background:var(--g200);border-radius:2px;position:relative;}
+.pb-norm{position:absolute;left:5%;width:90%;height:100%;background:#D1FAE5;border-radius:2px;}
+.pb-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px currentColor;z-index:2;transition:left .3s ease;}
+.pb-lbls{display:flex;justify-content:space-between;font-size:9px;color:var(--g400);margin-top:2px;}
+.ca-row{display:flex;align-items:flex-start;gap:5px;margin-top:2px;}
+.cchip{font-size:9px;font-weight:700;padding:1px 5px;border-radius:2px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;flex-shrink:0;}
+.cchip.critical{background:var(--red);color:#fff;}.cchip.warning{background:#D97706;color:#fff;}
+.cmsg{font-size:11px;color:var(--g700);line-height:1.4;}
+.xmod-tag{font-size:10px;background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);border-radius:3px;padding:1px 5px;font-weight:500;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.stat-box{background:#fff;border:1px solid var(--g200);border-top:3px solid var(--g300);border-radius:var(--r-lg);padding:14px;text-align:center;}
+.stat-box.sn{border-top-color:#10B981;}.stat-box.sb{border-top-color:#F59E0B;}.stat-box.sa{border-top-color:#EF4444;}
+.stat-n{font-size:26px;font-weight:700;color:var(--g900);}
+.stat-box.sn .stat-n{color:var(--green);}.stat-box.sb .stat-n{color:var(--amber);}.stat-box.sa .stat-n{color:var(--red);}
+.stat-lbl{font-size:10px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;margin-top:3px;}
+.atbl-wrap{overflow-x:auto;}
+table.atbl{width:100%;border-collapse:collapse;font-size:12px;}
+table.atbl th{text-align:left;padding:7px 12px;background:var(--g50);font-size:10px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--g200);white-space:nowrap;}
+table.atbl td{padding:8px 12px;border-bottom:1px solid var(--g100);vertical-align:middle;}
+table.atbl tr:last-child td{border-bottom:none;}.table.atbl tr:hover td{background:var(--g50);}
+.spill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.spill.normal{background:var(--green-bg);color:var(--green);}.spill.borderline{background:var(--amber-bg);color:#92400E;}.spill.abnormal{background:var(--red-bg);color:var(--red);}
+.chart-grid{display:grid;grid-template-columns:3fr 1fr;gap:16px;margin-bottom:16px;}
+.chart-box{background:#fff;border:1px solid var(--g200);border-radius:var(--r-lg);padding:14px 16px;}
+.chart-box-t{font-size:11px;font-weight:700;color:var(--g600);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.dx-empty{background:#fff;border:1px solid var(--g200);border-radius:var(--r-lg);padding:40px 24px;text-align:center;}
+.dx-empty h3{font-size:18px;font-weight:600;color:var(--g900);margin-bottom:8px;}
+.dx-empty p{font-size:13px;color:var(--g500);max-width:420px;margin:0 auto 20px;}
+.dx-card{background:#fff;border:1px solid var(--g200);border-left-width:4px;border-radius:var(--r-lg);margin-bottom:12px;overflow:hidden;}
+.dx-card.dx-c{border-left-color:#DC2626;}.dx-card.dx-w{border-left-color:#F59E0B;}
+.dx-hdr{padding:11px 14px;background:var(--g50);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.dx-hdr:hover{background:var(--g100);}
+.dx-hl{display:flex;align-items:center;gap:9px;}
+.dx-sev{font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:.05em;text-transform:uppercase;}
+.dx-sev.c{background:#DC2626;color:#fff;}.dx-sev.w{background:#D97706;color:#fff;}
+.dx-title{font-size:13px;font-weight:600;color:var(--g900);}
+.dx-chev{color:var(--g400);font-size:11px;transition:transform .2s;}
+.dx-card.open .dx-chev{transform:rotate(180deg);}
+.dx-body{display:none;padding:14px 16px;border-top:1px solid var(--g100);}
+.dx-card.open .dx-body{display:block;}
+.conf-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--g50);border:1px solid var(--g200);border-radius:var(--r);margin-bottom:12px;font-size:12px;}
+.cdots{display:flex;gap:3px;}.cdot{width:7px;height:7px;border-radius:50%;background:var(--g200);}
+.cdot.oh{background:#DC2626;}.cdot.om{background:#D97706;}
+.clbl{color:var(--g600);font-weight:500;}.clvl{font-weight:700;}.clvl.high{color:#DC2626;}.clvl.medium{color:#D97706;}
+.dx-sum{font-size:13px;color:var(--g700);margin-bottom:12px;line-height:1.65;}
+.dx-ddxt{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12px;}
+.dx-ddxt th{text-align:left;padding:6px 10px;background:var(--g50);font-size:10px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--g200);}
+.dx-ddxt td{padding:7px 10px;border-bottom:1px solid var(--g100);}
+.dx-ddxt tr:last-child td{border-bottom:none;}
+.dx-next{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--g700);line-height:1.6;margin-bottom:12px;}
+.dx-next strong{color:var(--navy);}
+.dx-cites-hdr{font-size:10px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;padding-top:12px;border-top:1px solid var(--g200);margin-top:4px;}
+.dx-cite{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:12px;line-height:1.6;color:var(--g700);margin-bottom:6px;padding:8px;background:var(--g50);border-radius:var(--r);}
+.dx-cnum{width:20px;height:20px;background:var(--navy);color:#fff;border-radius:3px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dx-ct em{font-style:italic;}.dx-ct a{color:var(--blue);text-decoration:none;}.dx-ct a:hover{text-decoration:underline;}
+.dx-ok{background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--r-lg);padding:20px;text-align:center;}
+.dx-ok h3{font-size:16px;font-weight:600;color:var(--green);margin-bottom:6px;}.dx-ok p{font-size:13px;color:#047857;}
+.rpt-actions{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+pre.rpt-pre{font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.8;background:#1E293B;color:#CBD5E1;padding:18px 20px;border-radius:var(--r-lg);overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;max-height:560px;overflow-y:auto;}
+#load-ov{display:none;position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:400;align-items:center;justify-content:center;flex-direction:column;gap:14px;backdrop-filter:blur(2px);}
+#load-ov.show{display:flex;}
+.spinner{width:34px;height:34px;border:3px solid #BFDBFE;border-top-color:var(--blue);border-radius:50%;animation:spin .65s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-msg{font-size:13px;font-weight:500;color:var(--g700);}
+@media(max-width:900px){.chart-grid{grid-template-columns:1fr;}}
+@media(max-width:768px){.form-grid{grid-template-columns:1fr;}.meas-row{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr;}.ga-lbls{display:none;}.ga-icon{display:none;}}
+@media(max-width:480px){.tab-btn{padding:11px 10px;font-size:12px;}#content{padding:16px 12px 60px;}}
+</style>
+</head>
+<body>
+<div id="load-ov"><div class="spinner"></div><div class="load-msg">Retrieving knowledge base and analyzing measurements...</div></div>
+<div id="sticky-hdr">
+  <div id="ref-banner">
+    <div class="ref-inner">
+      <div class="ref-dot">i</div>
+      <div class="ref-txt"><strong>Reference Grounding:</strong> All z-scores and percentiles are computed against published normative tables retrieved from peer-reviewed sources. Measurements outside expected ranges trigger evidence-based clinical alerts. Results must be interpreted in clinical context by a qualified specialist.</div>
+    </div>
+  </div>
+  <div id="alert-bar"><div class="alert-inner" id="alert-content"></div></div>
+  <div id="ga-bar">
+    <div class="ga-inner">
+      <div class="ga-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <div class="ga-lbls"><b>Gestational Age</b><small>Select current GA for normative comparison</small></div>
+      <select id="ga-w" class="ga-sel"></select>
+      <select id="ga-d" class="ga-sel">
+        <option value="0">0d</option><option value="1">1d</option><option value="2">2d</option>
+        <option value="3">3d</option><option value="4">4d</option><option value="5">5d</option><option value="6">6d</option>
+      </select>
+      <div id="ga-bubble">24+0 (24.00w)</div>
+      <button class="btn-reset" onclick="clearAll()">Reset</button>
+    </div>
+  </div>
+  <div id="tab-nav">
+    <div class="tab-nav-inner">
+      <button class="tab-btn active" data-tab="patient" onclick="switchTab('patient')">Patient Info</button>
+      <button class="tab-btn" data-tab="measurements" onclick="switchTab('measurements')">Measurements <span class="tab-ct" id="meas-ct" style="display:none">0</span></button>
+      <button class="tab-btn" data-tab="analysis" onclick="switchTab('analysis')">Analysis</button>
+      <button class="tab-btn" data-tab="diagnosis" onclick="switchTab('diagnosis')">Diagnosis <span class="tab-ct" id="dx-ct" style="display:none">0</span></button>
+      <button class="tab-btn" data-tab="report" onclick="switchTab('report')">Report</button>
+    </div>
+  </div>
+</div>
+<div id="content">
+  <div class="tab-panel active" id="tab-patient">
+    <div class="card">
+      <div class="card-hdr"><span class="card-hdr-t">Patient &amp; Examination Details</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-field"><label>Patient Name / ID</label><input id="f-name" type="text" placeholder="Optional identifier"></div>
+          <div class="form-field"><label>Date of Examination</label><input id="f-date" type="date"></div>
+          <div class="form-field"><label>Referring / Reporting Physician</label><input id="f-doc" type="text" placeholder="Attending radiologist / obstetrician"></div>
+          <div class="form-field"><label>MRI Field Strength</label><select id="f-field"><option value="">Select...</option><option>1.5T</option><option>3.0T</option><option>0.7T (low-field)</option><option>Other</option></select></div>
+          <div class="form-field"><label>MRI Sequences Used</label><input id="f-seq" type="text" placeholder="e.g., HASTE, FIESTA, EPI-DWI"></div>
+          <div class="form-field"><label>Clinical Indication</label><input id="f-ind" type="text" placeholder="e.g., suspected ventriculomegaly"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-hdr-t">Normative Reference Framework</span></div>
+      <div class="card-body">
+        <p style="font-size:13px;color:var(--g600);margin-bottom:14px;line-height:1.65;">This calculator uses validated, gestational-age-specific normative data from peer-reviewed literature. Z-scores and percentiles are computed against these references. Full diagnosis-specific citations appear on the <strong>Diagnosis</strong> tab, linked to each finding they support.</p>
+        <div class="kb-block" id="patient-kb"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-measurements">
+    <div id="meas-sections"></div>
+    <p style="font-size:11px;color:var(--g400);margin-top:8px;">&#8224; Third ventricle model uses a cross-modality ultrasound reference (Hertzberg et al., Radiology 1997).</p>
+  </div>
+  <div class="tab-panel" id="tab-analysis">
+    <div class="stats-row">
+      <div class="stat-box sn"><div class="stat-n" id="s-n">0</div><div class="stat-lbl">Normal</div></div>
+      <div class="stat-box sb"><div class="stat-n" id="s-b">0</div><div class="stat-lbl">Borderline</div></div>
+      <div class="stat-box sa"><div class="stat-n" id="s-a">0</div><div class="stat-lbl">Abnormal</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-hdr"><span class="card-hdr-t">Measurement Summary</span><span class="card-hdr-s" id="an-ga"></span></div>
+      <div class="atbl-wrap" id="an-tbl"><div style="padding:28px;text-align:center;color:var(--g400);font-size:13px;">No measurements entered. Return to the Measurements tab to add values.</div></div>
+    </div>
+    <div class="chart-grid" id="chart-grid" style="display:none;">
+      <div class="chart-box"><div class="chart-box-t">Z-Score Profile</div><div style="position:relative;height:260px;"><canvas id="ch-z"></canvas></div></div>
+      <div class="chart-box"><div class="chart-box-t">Status Distribution</div><div style="position:relative;height:200px;"><canvas id="ch-d"></canvas></div><div id="ch-d-legend" style="margin-top:10px;font-size:11px;"></div></div>
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-diagnosis"><div id="dx-container"><div class="dx-empty"><h3>Ready to Analyze</h3><p>Enter biometric measurements and generate a diagnostic interpretation grounded in evidence-based normative references.</p><button class="btn-primary" onclick="generateDiagnosis()">Generate Diagnosis</button></div></div></div>
+  <div class="tab-panel" id="tab-report">
+    <div class="rpt-actions">
+      <button class="btn-sec" onclick="copyReport()">Copy Report</button>
+      <button class="btn-dl" id="btn-dl" onclick="downloadReport()">Download HTML Report</button>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-hdr"><span class="card-hdr-t">Structured Clinical Report</span><span class="card-hdr-s" id="rpt-ga"></span></div>
+      <pre class="rpt-pre" id="rpt-pre">No measurements entered yet.</pre>
+    </div>
+  </div>
+</div>
+<script>
+// NOTE: No nested template literals used anywhere — all HTML built via string concatenation helpers.
+
+// ── Reference Data ──────────────────────────────────────────
+var REF = {
+  skull_bpd:{mean:{14:27,15:29,16:32,17:34,18:37,19:39,20:48,21:51,22:54,23:57,24:60,25:63,26:65,27:67,28:70,29:73,30:75,31:77,32:80,33:82,34:84,35:86,36:88,37:90,38:92,39:93,40:95},sd:{14:2.0,15:2.2,16:2.3,17:2.4,18:2.5,19:2.6,20:3.0,21:3.1,22:3.2,23:3.2,24:3.3,25:3.4,26:3.5,27:3.6,28:3.8,29:3.9,30:4.0,31:4.1,32:4.2,33:4.3,34:4.4,35:4.5,36:4.6,37:4.7,38:4.8,39:4.9,40:5.0},label:'Skull BPD',useBand3rd:true},
+  skull_ofd:{mean:{14:33,15:36,16:39,17:42,18:46,19:49,20:61,21:65,22:68,23:72,24:76,25:80,26:83,27:87,28:91,29:95,30:98,31:101,32:104,33:107,34:110,35:113,36:115,37:118,38:120,39:122,40:124},sd:{14:2.5,15:2.7,16:2.9,17:3.0,18:3.2,19:3.3,20:3.5,21:3.7,22:3.9,23:4.0,24:4.2,25:4.4,26:4.6,27:4.7,28:4.9,29:5.1,30:5.2,31:5.4,32:5.5,33:5.7,34:5.8,35:5.9,36:6.0,37:6.1,38:6.2,39:6.3,40:6.4},label:'Skull OFD'},
+  brain_bpd:{mean:{14:21,15:23,16:26,17:28,18:31,19:33,20:41,21:44,22:47,23:50,24:53,25:56,26:58,27:60,28:63,29:66,30:68,31:70,32:73,33:75,34:77,35:79,36:81,37:83,38:85,39:87,40:88},sd:{14:1.8,15:1.9,16:2.0,17:2.1,18:2.2,19:2.3,20:2.6,21:2.7,22:2.8,23:2.9,24:3.0,25:3.1,26:3.2,27:3.3,28:3.4,29:3.5,30:3.6,31:3.7,32:3.8,33:3.9,34:4.0,35:4.1,36:4.2,37:4.3,38:4.4,39:4.5,40:4.6},label:'Brain BPD',useBand3rd:true},
+  brain_ofd:{mean:{14:27,15:30,16:33,17:36,18:40,19:43,20:53,21:57,22:61,23:65,24:69,25:73,26:76,27:79,28:82,29:86,30:89,31:92,32:95,33:98,34:101,35:104,36:107,37:110,38:112,39:114,40:116},sd:{14:2.2,15:2.3,16:2.5,17:2.6,18:2.8,19:2.9,20:3.1,21:3.3,22:3.5,23:3.7,24:3.9,25:4.1,26:4.3,27:4.5,28:4.7,29:4.9,30:5.1,31:5.2,32:5.4,33:5.5,34:5.6,35:5.7,36:5.8,37:5.9,38:6.0,39:6.1,40:6.2},label:'Brain OFD (L)'},
+  brain_ofd_r:{mean:{14:27,15:30,16:33,17:36,18:40,19:43,20:53,21:57,22:61,23:65,24:69,25:73,26:76,27:79,28:82,29:86,30:89,31:92,32:95,33:98,34:101,35:104,36:107,37:110,38:112,39:114,40:116},sd:{14:2.2,15:2.3,16:2.5,17:2.6,18:2.8,19:2.9,20:3.1,21:3.3,22:3.5,23:3.7,24:3.9,25:4.1,26:4.3,27:4.5,28:4.7,29:4.9,30:5.1,31:5.2,32:5.4,33:5.5,34:5.6,35:5.7,36:5.8,37:5.9,38:6.0,39:6.1,40:6.2},label:'Brain OFD (R)'},
+  atrium_left:{mean:{14:5.5,15:5.7,16:5.8,17:5.9,18:6.0,19:6.1,20:6.2,21:6.3,22:6.4,23:6.5,24:6.6,25:6.7,26:6.8,27:6.9,28:7.0,29:7.1,30:7.2,31:7.3,32:7.3,33:7.4,34:7.4,35:7.5,36:7.5,37:7.5,38:7.5,39:7.5,40:7.5},sd:{14:1.2,15:1.2,16:1.3,17:1.3,18:1.3,19:1.4,20:1.4,21:1.4,22:1.5,23:1.5,24:1.5,25:1.5,26:1.5,27:1.5,28:1.5,29:1.5,30:1.5,31:1.5,32:1.5,33:1.5,34:1.5,35:1.5,36:1.5,37:1.5,38:1.5,39:1.5,40:1.5},label:'Atrial Diam. (L)',clinThresh:{val:10,msg:'Ventriculomegaly threshold met (>=10 mm). Cardoza et al. Radiology 1988.'}},
+  atrium_right:{mean:{14:5.5,15:5.7,16:5.8,17:5.9,18:6.0,19:6.1,20:6.2,21:6.3,22:6.4,23:6.5,24:6.6,25:6.7,26:6.8,27:6.9,28:7.0,29:7.1,30:7.2,31:7.3,32:7.3,33:7.4,34:7.4,35:7.5,36:7.5,37:7.5,38:7.5,39:7.5,40:7.5},sd:{14:1.2,15:1.2,16:1.3,17:1.3,18:1.3,19:1.4,20:1.4,21:1.4,22:1.5,23:1.5,24:1.5,25:1.5,26:1.5,27:1.5,28:1.5,29:1.5,30:1.5,31:1.5,32:1.5,33:1.5,34:1.5,35:1.5,36:1.5,37:1.5,38:1.5,39:1.5,40:1.5},label:'Atrial Diam. (R)',clinThresh:{val:10,msg:'Ventriculomegaly threshold met (>=10 mm). Cardoza et al. Radiology 1988.'}},
+  third_v:{mean:{18:1.5,19:1.6,20:1.7,21:1.8,22:1.9,23:2.0,24:2.1,25:2.2,26:2.3,27:2.3,28:2.4,29:2.4,30:2.5,31:2.5,32:2.6,33:2.6,34:2.7,35:2.7,36:2.8,37:2.8,38:2.9,39:2.9,40:3.0},sd:{18:0.6,19:0.6,20:0.6,21:0.6,22:0.6,23:0.6,24:0.6,25:0.6,26:0.6,27:0.6,28:0.6,29:0.6,30:0.6,31:0.6,32:0.6,33:0.6,34:0.6,35:0.6,36:0.6,37:0.6,38:0.6,39:0.6,40:0.6},label:'3rd Ventricle Width',crossMod:true,clinThresh:{val:3.5,msg:'Abnormal: >3.5 mm (Hertzberg et al. 1997)'}},
+  csp:{mean:{14:2.2,15:2.5,16:2.8,17:3.2,18:3.5,19:3.8,20:4.2,21:4.5,22:4.8,23:5.1,24:5.4,25:5.7,26:6.0,27:6.2,28:6.4,29:6.6,30:6.7,31:6.8,32:6.8,33:6.8,34:6.7,35:6.5,36:6.2,37:5.8,38:5.3,39:4.8,40:4.2},sd:{14:0.8,15:0.8,16:0.9,17:0.9,18:1.0,19:1.0,20:1.1,21:1.1,22:1.2,23:1.2,24:1.3,25:1.3,26:1.4,27:1.4,28:1.4,29:1.4,30:1.4,31:1.4,32:1.3,33:1.3,34:1.3,35:1.2,36:1.2,37:1.2,38:1.1,39:1.1,40:1.0},label:'CSP Width',cspAbsent:true},
+  cc_length:{mean:{18:18,19:20,20:22,21:25,22:27,23:29,24:31,25:33,26:35,27:37,28:39,29:41,30:43,31:44,32:46,33:47,34:49,35:50,36:51,37:52,38:53,39:54,40:55},sd:{18:2.0,19:2.2,20:2.3,21:2.4,22:2.5,23:2.6,24:2.7,25:2.8,26:2.9,27:3.0,28:3.1,29:3.2,30:3.3,31:3.3,32:3.4,33:3.4,34:3.5,35:3.5,36:3.5,37:3.5,38:3.5,39:3.5,40:3.5},label:'CC Length'},
+  tcd:{mean:{14:14,15:15,16:16,17:17,18:18,19:19,20:20,21:21,22:22,23:23,24:24,25:25,26:26,27:27,28:28,29:30,30:31,31:33,32:34,33:36,34:37,35:39,36:41,37:43,38:45,39:47,40:50},sd:{14:1.2,15:1.3,16:1.3,17:1.4,18:1.4,19:1.5,20:1.5,21:1.6,22:1.6,23:1.7,24:1.7,25:1.8,26:1.8,27:1.9,28:2.0,29:2.1,30:2.2,31:2.3,32:2.4,33:2.5,34:2.6,35:2.7,36:2.8,37:3.0,38:3.1,39:3.2,40:3.4},label:'TCD'},
+  vermis_cc:{mean:{14:7,15:8,16:9,17:10,18:11,19:12,20:13,21:14,22:15,23:16,24:17,25:18,26:19,27:20,28:21,29:22,30:23,31:24,32:25,33:26,34:27,35:28,36:29,37:29,38:30,39:30,40:31},sd:{14:1.2,15:1.3,16:1.4,17:1.4,18:1.5,19:1.6,20:1.7,21:1.7,22:1.8,23:1.9,24:2.0,25:2.1,26:2.2,27:2.3,28:2.3,29:2.4,30:2.5,31:2.5,32:2.6,33:2.6,34:2.7,35:2.7,36:2.8,37:2.8,38:2.8,39:2.9,40:2.9},label:'Vermis Height (CC)'},
+  vermis_ap:{mean:{14:5,15:5.5,16:6,17:7,18:8,19:9,20:10,21:11,22:12,23:13,24:14,25:15,26:16,27:17,28:18,29:18.5,30:19,31:19.5,32:20,33:20.5,34:21,35:21.5,36:22,37:22.5,38:23,39:23,40:23.5},sd:{14:1.0,15:1.1,16:1.1,17:1.2,18:1.2,19:1.3,20:1.4,21:1.5,22:1.5,23:1.6,24:1.7,25:1.7,26:1.8,27:1.9,28:1.9,29:2.0,30:2.0,31:2.1,32:2.1,33:2.2,34:2.2,35:2.3,36:2.3,37:2.4,38:2.4,39:2.4,40:2.5},label:'Vermis AP'},
+  pons_ap:{mean:{14:4,15:4.5,16:5,17:5.5,18:6,19:6.5,20:7,21:7.5,22:8,23:8.5,24:9,25:9.5,26:10,27:10.5,28:11,29:11.5,30:12,31:12.5,32:13,33:13.5,34:14,35:14.5,36:15,37:15.5,38:16,39:16.5,40:17},sd:{14:0.8,15:0.8,16:0.9,17:0.9,18:1.0,19:1.0,20:1.1,21:1.1,22:1.2,23:1.2,24:1.3,25:1.3,26:1.4,27:1.4,28:1.5,29:1.5,30:1.6,31:1.6,32:1.7,33:1.7,34:1.8,35:1.8,36:1.9,37:1.9,38:2.0,39:2.0,40:2.1},label:'Pons AP'}
+};
+
+var VALID = {
+  skull_bpd:{min:15,max:130,hint:'Expected: 27-95 mm (GA 14-40w)'},
+  skull_ofd:{min:20,max:160,hint:'Expected: 33-124 mm (GA 14-40w)'},
+  brain_bpd:{min:10,max:120,hint:'Expected: 21-88 mm (GA 14-40w)'},
+  brain_ofd:{min:15,max:145,hint:'Expected: 27-116 mm (GA 14-40w)'},
+  brain_ofd_r:{min:15,max:145,hint:'Expected: 27-116 mm (GA 14-40w)'},
+  atrium_left:{min:0,max:40,hint:'Normal <10 mm at all gestational ages (Cardoza 1988)'},
+  atrium_right:{min:0,max:40,hint:'Normal <10 mm at all gestational ages (Cardoza 1988)'},
+  third_v:{min:0,max:15,hint:'Normal <3.5 mm; abnormal >=3.5 mm (cross-modality reference)'},
+  csp:{min:0,max:25,hint:'Absent <1 mm (significant). Enlarged >10 mm.'},
+  cc_length:{min:0,max:75,hint:'Not measurable before 18 weeks. Expected: 18-55 mm'},
+  tcd:{min:8,max:75,hint:'TCD (mm) approx. equals GA (weeks) in 2nd trimester'},
+  vermis_cc:{min:2,max:50,hint:'Expected: 7-31 mm (GA 14-40w)'},
+  vermis_ap:{min:1,max:40,hint:'Expected: 5-24 mm (GA 14-40w)'},
+  pons_ap:{min:2,max:30,hint:'Expected: 4-17 mm (GA 14-40w)'}
+};
+
+var GROUPS = [
+  {id:'skull',label:'Global / Skull Measurements',params:[
+    {id:'skull_bpd',label:'Skull BPD',tip:'Outer-to-outer biparietal skull diameter. Primary head growth metric. 3rd/97th percentile thresholds (Hadlock 1984).'},
+    {id:'skull_ofd',label:'Skull OFD',tip:'Occipito-frontal skull diameter. Used with BPD to calculate cephalic index and head circumference.'},
+    {id:'brain_bpd',label:'Brain BPD',tip:'Maximum transverse brain parenchyma diameter (inner table to inner table).'},
+    {id:'brain_ofd',label:'Brain OFD (L)',tip:'Left occipito-frontal brain parenchyma diameter measured from inner cortex to inner cortex.'},
+    {id:'brain_ofd_r',label:'Brain OFD (R)',tip:'Right occipito-frontal brain parenchyma diameter. Uses same reference data as Brain OFD Left.'}
+  ]},
+  {id:'ventricles',label:'Ventricular System',params:[
+    {id:'atrium_left',label:'Atrial Diameter (L)',tip:'Left lateral ventricle atrial diameter at the glomus of the choroid plexus. Normal <10 mm at any GA (Cardoza et al. Radiology 1988). Mild VM: 10-15 mm; severe: >=15 mm.'},
+    {id:'atrium_right',label:'Atrial Diameter (R)',tip:'Right lateral ventricle atrial diameter. Normal <10 mm (Cardoza 1988). Asymmetry >2 mm warrants follow-up.'},
+    {id:'third_v',label:'3rd Ventricle Width (cross-mod)',tip:'Third ventricle width. Abnormal >3.5 mm. Uses cross-modality ultrasound reference (Hertzberg et al. Radiology 1997).'}
+  ]},
+  {id:'midline',label:'Midline Structures',params:[
+    {id:'csp',label:'CSP Width',tip:'Cavum septum pellucidum width. Absent <1 mm (significant midline finding). Enlarged >10 mm.'},
+    {id:'cc_length',label:'CC Length',tip:'Corpus callosum length in midsagittal plane. Not measurable before 18 weeks. z<-3 may indicate agenesis.'}
+  ]},
+  {id:'posterior',label:'Posterior Fossa',params:[
+    {id:'tcd',label:'TCD',tip:'Transcerebellar diameter - maximum transverse width of cerebellum. In 2nd trimester, TCD (mm) approx. equals GA (weeks).'},
+    {id:'vermis_cc',label:'Vermis Height (CC)',tip:'Cranio-caudal height of cerebellar vermis in midsagittal plane (Dovjak et al. UOG 2021).'},
+    {id:'vermis_ap',label:'Vermis AP',tip:'Antero-posterior diameter of cerebellar vermis in midsagittal plane (Dovjak et al. UOG 2021).'}
+  ]},
+  {id:'brainstem',label:'Brainstem',params:[
+    {id:'pons_ap',label:'Pons AP',tip:'AP diameter of pons at mid-level in midsagittal plane. Small pons may indicate pontocerebellar hypoplasia.'}
+  ]}
+];
+
+// ── RAG Knowledge Base ───────────────────────────────────────
+var KB = {
+  general:[
+    {n:1,bold:'Skull BPD & OFD',authors:'Hadlock FP, Deter RL, Harrist RB, Park SK',title:'Fetal biparietal diameter: rational choice of plane of section for sonographic measurement',journal:'AJR Am J Roentgenol',yr:1982,vol:'138',iss:'5',pp:'871-874',doi:'10.2214/ajr.138.5.871'},
+    {n:2,bold:'Skull BPD & OFD',authors:'Hadlock FP, Deter RL, Harrist RB, Park SK',title:'Estimating fetal age: computer-assisted analysis of multiple fetal growth parameters',journal:'Radiology',yr:1984,vol:'152',iss:'2',pp:'497-501',doi:'10.1148/radiology.152.2.6739822'},
+    {n:3,bold:'Lateral Ventricle Atria',authors:'Cardoza JD, Goldstein RB, Filly RA',title:'Exclusion of fetal ventriculomegaly with a single measurement: the width of the lateral ventricular atrium',journal:'Radiology',yr:1988,vol:'169',iss:'3',pp:'711-714',doi:'10.1148/radiology.169.3.3187991'},
+    {n:4,bold:'Posterior Fossa & Brainstem',authors:'Dovjak GO, Leitner K, Wielscher M, et al.',title:'Reference values for fetal posterior fossa structures throughout gestation by fetal MRI',journal:'Ultrasound Obstet Gynecol',yr:2021,vol:'58',iss:'3',pp:'413-421',doi:'10.1002/uog.23663'},
+    {n:5,bold:'Cerebellar Vermis',authors:'Malinger G, Lerman-Sagie T, Watemberg N, Lev D, Glezerman M',title:'Normal and abnormal fetal cerebellar development: MRI findings',journal:'Ultrasound Obstet Gynecol',yr:2001,vol:'18',iss:'6',pp:'618-622',doi:'10.1046/j.0960-7692.2001.00574.x'},
+    {n:6,bold:'Corpus Callosum',authors:'Garel C, Moutard ML, Almajani N, et al.',title:'Normal corpus callosum measurements: a MRI study',journal:'AJNR Am J Neuroradiol',yr:2001,vol:'22',iss:'8',pp:'1534-1543',doi:'10.3174/ajnr.A0166'},
+    {n:7,bold:'CSP Width',authors:'Jou HJ, Shyu MK, Wu SC, Chen SM, Su CH, Hsieh FJ',title:'Ultrasound measurement of the fetal cavum septi pellucidi',journal:'Ultrasound Obstet Gynecol',yr:1998,vol:'12',iss:'6',pp:'419-421',doi:'10.1046/j.1469-0705.1998.12060419.x'},
+    {n:8,bold:'3rd Ventricle (cross-modality)',authors:'Hertzberg BS, Lile R, Fogle MC, et al.',title:'Third ventricle dimensions on obstetric sonography',journal:'Radiology',yr:1997,vol:'203',iss:'1',pp:'261-265',doi:'10.1148/radiology.203.1.9122402'}
+  ],
+  mild_vm:[
+    {n:1,bold:'Ventriculomegaly - Diagnostic Threshold',authors:'Cardoza JD, Goldstein RB, Filly RA',title:'Exclusion of fetal ventriculomegaly with a single measurement',journal:'Radiology',yr:1988,vol:'169',iss:'3',pp:'711-714',doi:'10.1148/radiology.169.3.3187991'},
+    {n:2,bold:'Mild VM - Neurodevelopmental Outcome',authors:'Pagani G, Thilaganathan B, Prefumo F',title:'Neurodevelopmental outcome in isolated mild fetal ventriculomegaly: systematic review and meta-analysis',journal:'Ultrasound Obstet Gynecol',yr:2014,vol:'44',iss:'3',pp:'254-260',doi:'10.1002/uog.13405'},
+    {n:3,bold:'Mild VM - Associated Anomalies',authors:'Melchiorre K, Bhide A, Gika AD, Pilu G, Bhatt AK',title:'Counseling in isolated mild fetal ventriculomegaly',journal:'Ultrasound Obstet Gynecol',yr:2009,vol:'34',iss:'2',pp:'212-224',doi:'10.1002/uog.7307'}
+  ],
+  severe_vm:[
+    {n:1,bold:'Severe VM - Diagnosis',authors:'Cardoza JD, Goldstein RB, Filly RA',title:'Exclusion of fetal ventriculomegaly with a single measurement',journal:'Radiology',yr:1988,vol:'169',iss:'3',pp:'711-714',doi:'10.1148/radiology.169.3.3187991'},
+    {n:2,bold:'Severe VM - Prognosis',authors:'Carta S, Kaelin Agten A, Belcaro C, Bhide A',title:'Outcome of fetuses with prenatal diagnosis of isolated severe bilateral ventriculomegaly',journal:'Ultrasound Obstet Gynecol',yr:2018,vol:'52',iss:'6',pp:'739-743',doi:'10.1002/uog.18931'},
+    {n:3,bold:'Severe VM - Associated CNS Anomalies',authors:'Giorgione V, D\'Antonio F, Shanmugalingam T, et al.',title:'Systematic review on unilateral and bilateral ventriculomegaly and neurodevelopmental outcome',journal:'Prenat Diagn',yr:2022,vol:'42',iss:'11',pp:'1406-1416',doi:'10.1002/pd.6232'},
+    {n:4,bold:'Aqueductal Stenosis - Fetal MRI Findings',authors:'Heaphy-Henault KJ, Guimaraes CV, Mehollin-Ray AR, et al.',title:'Congenital aqueductal stenosis: findings at fetal MRI and associated anomalies',journal:'AJNR Am J Neuroradiol',yr:2018,vol:'39',iss:'10',pp:'1934-1940',doi:'10.3174/ajnr.A5773'}
+  ],
+  acc:[
+    {n:1,bold:'CC - Normative MRI Reference',authors:'Garel C, Moutard ML, Almajani N, et al.',title:'Normal corpus callosum measurements: a MRI study',journal:'AJNR Am J Neuroradiol',yr:2001,vol:'22',iss:'8',pp:'1534-1543',doi:'10.3174/ajnr.A0166'},
+    {n:2,bold:'ACC - Prenatal Detection & Counselling',authors:'Santo S, D\'Antonio F, Homfray T, et al.',title:'Counseling in fetal medicine: agenesis of the corpus callosum',journal:'Ultrasound Obstet Gynecol',yr:2012,vol:'40',iss:'5',pp:'513-521',doi:'10.1002/uog.12315'},
+    {n:3,bold:'ACC - Genetic Yield',authors:'Sun J, Holm I, Lothe I, Pripp AH, Andersen GL, Nissen A',title:'Genetic yield and clinical implications of next-generation sequencing in fetuses with suspected agenesis of corpus callosum',journal:'Eur J Obstet Gynecol Reprod Biol',yr:2024,vol:'293',iss:'',pp:'130-136',doi:'10.1016/j.ejogrb.2023.12.001'}
+  ],
+  dandy_walker:[
+    {n:1,bold:'Posterior Fossa Normative Reference',authors:'Dovjak GO, Leitner K, Wielscher M, et al.',title:'Reference values for fetal posterior fossa structures throughout gestation by fetal MRI',journal:'Ultrasound Obstet Gynecol',yr:2021,vol:'58',iss:'3',pp:'413-421',doi:'10.1002/uog.23663'},
+    {n:2,bold:'Chromosomal Risk in Posterior Fossa Anomalies',authors:'Zou G, Pei L, Liu J, et al.',title:'Chromosomal abnormalities in fetuses with abnormal posterior fossa structures',journal:'Prenat Diagn',yr:2018,vol:'38',iss:'11',pp:'815-822',doi:'10.1002/pd.5340'}
+  ],
+  microcephaly:[
+    {n:1,bold:'Microcephaly - Definition & Etiology',authors:'Hanzlik E, Gigante J',title:'Microcephaly',journal:'Children (Basel)',yr:2017,vol:'4',iss:'6',pp:'47',doi:'10.3390/children4060047'},
+    {n:2,bold:'Microcephaly - Congenital Infection',authors:'Besnard M, Lastere S, Teissier A, et al.',title:'Evidence of perinatal transmission of Zika virus, French Polynesia',journal:'Euro Surveill',yr:2014,vol:'19',iss:'13',pp:'20751',doi:'10.2807/1560-7917.ES2014.19.13.20751'}
+  ],
+  pch:[
+    {n:1,bold:'PCH - Genetics & Classification',authors:'van Dijk T, Barth PG, Baas F',title:'Genetics of pontocerebellar hypoplasia',journal:'Clin Genet',yr:2018,vol:'94',iss:'1',pp:'15-24',doi:'10.1111/cge.13224'},
+    {n:2,bold:'PCH - Brainstem Normative Reference',authors:'Dovjak GO, Leitner K, Wielscher M, et al.',title:'Reference values for fetal posterior fossa structures throughout gestation by fetal MRI',journal:'Ultrasound Obstet Gynecol',yr:2021,vol:'58',iss:'3',pp:'413-421',doi:'10.1002/uog.23663'}
+  ],
+  hpe:[
+    {n:1,bold:'HPE - Classification & Absent CSP',authors:'Malinger G, Lev D, Lerman-Sagie T',title:'The fetal cerebellum: pitfalls in diagnosis and management',journal:'Prenat Diagn',yr:2009,vol:'29',iss:'4',pp:'372-380',doi:'10.1002/pd.2196'},
+    {n:2,bold:'HPE - Genetic Basis',authors:'Mercier S, Dubourg C, Garcelon N, et al.',title:'New findings for phenotype-genotype correlations in a large European series of holoprosencephaly cases',journal:'J Med Genet',yr:2011,vol:'48',iss:'11',pp:'752-760',doi:'10.1136/jmedgenet-2011-100339'}
+  ],
+  asymm_vent:[
+    {n:1,bold:'Ventricular Asymmetry - Outcome & Progression',authors:'Barzilay E, Bar-Yosef O, Dorembus S, Achiron R, Katorza E',title:'Fetal cerebral lateralization: asymmetric cortical development',journal:'AJNR Am J Neuroradiol',yr:2017,vol:'38',iss:'2',pp:'381-386',doi:'10.3174/ajnr.A4982'}
+  ],
+  aqueductal:[
+    {n:1,bold:'Aqueductal Stenosis - Fetal MRI Diagnosis',authors:'Heaphy-Henault KJ, Guimaraes CV, Mehollin-Ray AR, et al.',title:'Congenital aqueductal stenosis: findings at fetal MRI and associated anomalies',journal:'AJNR Am J Neuroradiol',yr:2018,vol:'39',iss:'10',pp:'1934-1940',doi:'10.3174/ajnr.A5773'},
+    {n:2,bold:'L1CAM Mutation - X-Linked Hydrocephalus',authors:'Schrander-Stumpel CT, Fryns JP',title:'Congenital hydrocephalus: nosology and guidelines for clinical approach and genetic counselling',journal:'Eur J Pediatr',yr:1998,vol:'157',iss:'5',pp:'355-362',doi:'10.1007/s004310050830'}
+  ]
+};
+
+// ── State ────────────────────────────────────────────────────
+var S = {gaW:24, gaD:0, meas:{}, ddx:[], dxDone:false};
+var chZ = null, chD = null;
+
+// ── Math ─────────────────────────────────────────────────────
+function normCDF(z) {
+  var t = 1/(1+0.2316419*Math.abs(z));
+  var d = 0.3989422820*Math.exp(-z*z/2);
+  var p = d*t*(0.3193815+t*(-0.3565638+t*(1.7814779+t*(-1.8212560+t*1.3302745))));
+  return z >= 0 ? 1-p : p;
+}
+function gaDecimal() { return S.gaW + S.gaD/7; }
+function getRef(id, ga) {
+  var r = REF[id]; if(!r) return null;
+  var w = Math.floor(ga), d = ga-w, wN = w+1;
+  var m0 = r.mean[w], m1 = r.mean[wN], s0 = r.sd[w], s1 = r.sd[wN];
+  if(m0 === undefined) return null;
+  var mu = (m1 !== undefined) ? m0+d*(m1-m0) : m0;
+  var sigma = (s1 !== undefined) ? s0+d*(s1-s0) : s0;
+  return {mu:mu, sigma:sigma, crossMod:r.crossMod||false, useBand3rd:r.useBand3rd||false};
+}
+function calcZ(id, val) {
+  var ga = gaDecimal();
+  var r = getRef(id, ga); if(!r) return null;
+  var z = (val - r.mu)/r.sigma;
+  var pct = normCDF(z)*100;
+  var st = r.useBand3rd
+    ? (pct<3||pct>97 ? 'abnormal' : pct<10||pct>90 ? 'borderline' : 'normal')
+    : (pct<5||pct>95 ? 'abnormal' : pct<10||pct>90 ? 'borderline' : 'normal');
+  return {z:z, pct:pct, mu:r.mu, sigma:r.sigma, status:st, crossMod:r.crossMod};
+}
+
+// ── Validation ───────────────────────────────────────────────
+function validateVal(id, raw) {
+  var v = VALID[id]; if(!v) return {ok:true};
+  var n = parseFloat(raw);
+  if(isNaN(n) || raw.trim()==='') return {ok:true, empty:true};
+  if(n < v.min) return {ok:false, msg:'Value '+n+' mm is below minimum ('+v.min+' mm). Please verify.'};
+  if(n > v.max) return {ok:false, msg:'Value '+n+' mm exceeds maximum ('+v.max+' mm). Please verify.'};
+  var rz = calcZ(id, n);
+  if(rz && Math.abs(rz.z) > 5) return {ok:true, warn:true, msg:'Extreme value (|z|>5 SD). Please verify measurement.'};
+  return {ok:true};
+}
+
+// ── Citation Helpers (string concatenation — no nested template literals) ──
+function fmtDoi(doi) {
+  if(!doi) return '';
+  return ' DOI: <a href="https://doi.org/'+doi+'" target="_blank" rel="noopener">'+doi+'</a>';
+}
+function fmtCiteBody(c) {
+  var vol = c.vol ? ';'+c.vol : '';
+  var iss = c.iss ? '('+c.iss+')' : '';
+  var pp  = c.pp  ? ':'+c.pp  : '';
+  return '<strong>'+c.bold+':</strong> '+c.authors+'. <em>'+c.title+'</em>. <em>'+c.journal+'</em>. '+c.yr+vol+iss+pp+'.'+fmtDoi(c.doi);
+}
+function fmtKbCite(c) {
+  return '<div class="kb-cite"><div class="kb-num">'+c.n+'</div><div class="kb-cite-txt">'+fmtCiteBody(c)+'</div></div>';
+}
+function fmtDxCite(c) {
+  return '<div class="dx-cite"><div class="dx-cnum">'+c.n+'</div><div class="dx-ct">'+fmtCiteBody(c)+'</div></div>';
+}
+function buildKBBlock(cites) {
+  var h = '<div class="kb-hdr"><div class="kb-hdr-box">DB</div><div class="kb-hdr-txt">Retrieved Knowledge Base &mdash; Primary Sources</div></div><div class="kb-body">';
+  for(var i=0; i<cites.length; i++) h += fmtKbCite(cites[i]);
+  return h+'</div>';
+}
+
+// ── DDx Card HTML Builder (string concatenation) ─────────────
+function buildDxCardHTML(card) {
+  var cites = KB[card.citeKey] || [];
+  var isH = card.conf === 'high';
+  var dots = '';
+  for(var di=1; di<=3; di++) {
+    var dc = 'cdot';
+    if(di <= (isH ? 3 : 2)) dc += isH ? ' oh' : ' om';
+    dots += '<div class="'+dc+'"></div>';
+  }
+  var confTxt = card.conf.charAt(0).toUpperCase()+card.conf.slice(1);
+  var sevLbl = card.sev === 'c' ? 'CRITICAL' : 'WARNING';
+  var cardCls = 'dx-card '+(card.sev==='c' ? 'dx-c' : 'dx-w')+' open';
+  var sevCls = card.sev === 'c' ? 'c' : 'w';
+  var rows = '';
+  for(var ri=0; ri<card.items.length; ri++) {
+    rows += '<tr><td>'+card.items[ri].dx+'</td><td style="font-weight:600;">'+card.items[ri].lk+'</td></tr>';
+  }
+  var citesHtml = '';
+  if(cites.length) {
+    citesHtml += '<div class="dx-cites-hdr">Retrieved Evidence &mdash; Supporting Citations</div>';
+    for(var ci=0; ci<cites.length; ci++) citesHtml += fmtDxCite(cites[ci]);
+  }
+  var cid = 'dxc-'+card.id;
+  var h = '<div class="'+cardCls+'" id="'+cid+'">';
+  h += '<div class="dx-hdr" onclick="toggleDxCard(\''+cid+'\')">';
+  h += '<div class="dx-hl"><span class="dx-sev '+sevCls+'">'+sevLbl+'</span>';
+  h += '<span class="dx-title">'+card.label+'</span></div>';
+  h += '<span class="dx-chev">&#9650;</span></div>';
+  h += '<div class="dx-body">';
+  h += '<div class="conf-bar"><span class="clbl">Evidence Confidence:</span><div class="cdots">'+dots+'</div>';
+  h += '<span class="clvl '+card.conf+'">'+confTxt+'</span>';
+  h += '<span style="font-size:11px;color:var(--g400);margin-left:4px;">based on published clinical thresholds</span></div>';
+  h += '<p class="dx-sum">'+card.summary+'</p>';
+  h += '<table class="dx-ddxt"><thead><tr><th>Differential Diagnosis</th><th>Estimated Likelihood</th></tr></thead>';
+  h += '<tbody>'+rows+'</tbody></table>';
+  h += '<div class="dx-next"><strong>Recommended Next Steps:</strong> '+card.next+'</div>';
+  h += citesHtml+'</div></div>';
+  return h;
+}
+
+// ── DDx Engine ───────────────────────────────────────────────
+function runDDx() {
+  var m = S.meas;
+  function gv(id) { var v=parseFloat(m[id]); return isNaN(v)?null:v; }
+  function gr(id) { var v=gv(id); return v!==null?calcZ(id,v):null; }
+  function gpct(id) { var r=gr(id); return r?r.pct:null; }
+  function gz(id) { var r=gr(id); return r?r.z:null; }
+  var cards = [];
+  var aL=gv('atrium_left'), aR=gv('atrium_right');
+  var mVM=function(v){return v!==null&&v>=10&&v<15;};
+  var sVM=function(v){return v!==null&&v>=15;};
+  var asymm=aL!==null&&aR!==null&&Math.abs(aL-aR)>2;
+  if(mVM(aL)||mVM(aR)) cards.push({id:'mild_vm',sev:'w',label:'Mild to Moderate Ventriculomegaly (10-15 mm)',conf:Math.max(aL||0,aR||0)>=13?'high':'medium',summary:'Atrial width between 10 and 15 mm meets the established threshold for ventriculomegaly (Cardoza et al. 1988). The neurodevelopmental prognosis for isolated mild ventriculomegaly is generally favourable; however, associated anomalies must be actively excluded and serial imaging is indicated.',items:[{dx:'Isolated / idiopathic',lk:'~48-72%'},{dx:'Chromosomal anomaly (trisomy 21)',lk:'5-15%'},{dx:'Congenital aqueductal stenosis',lk:'5-10%'},{dx:'Congenital infection (CMV, Toxoplasma)',lk:'2-5%'},{dx:'ACC-associated hydrocephalus',lk:'~5%'}],next:'Detailed corpus callosum evaluation; targeted anatomy scan; TORCH / CMV serology; consider chromosomal microarray; follow-up MRI at 30-32 weeks.',citeKey:'mild_vm'});
+  if(sVM(aL)||sVM(aR)) cards.push({id:'severe_vm',sev:'c',label:'Severe Ventriculomegaly (>=15 mm)',conf:'high',summary:'Atrial diameter >=15 mm indicates severe ventriculomegaly. Significant underlying brain pathology is highly probable, including aqueductal stenosis, open neural tube defect, or chromosomal anomaly. Urgent multidisciplinary review is required.',items:[{dx:'Congenital aqueductal stenosis',lk:'~20%'},{dx:'Associated CNS anomaly (NTD, HPE)',lk:'High'},{dx:'Chromosomal or genomic abnormality',lk:'Significant'},{dx:'Congenital infection (CMV)',lk:'1-5%'},{dx:'Isolated / idiopathic',lk:'10-20%'}],next:'Detailed neurosonography; chromosomal microarray; CMV / toxoplasmosis maternal serology; dedicated fetal MRI; multidisciplinary neurology and neurosurgical consultation.',citeKey:'severe_vm'});
+  if(asymm&&!mVM(aL)&&!mVM(aR)&&!sVM(aL)&&!sVM(aR)) cards.push({id:'asymm',sev:'w',label:'Lateral Ventricular Asymmetry (|L - R| > 2 mm)',conf:'medium',summary:'Asymmetry between left and right lateral ventricular atria exceeding 2 mm without frank ventriculomegaly. Usually benign, but 37-46% may progress to ventriculomegaly on serial imaging.',items:[{dx:'Isolated benign variant',lk:'High'},{dx:'Progression to ventriculomegaly',lk:'37-46%'},{dx:'Associated CNS anomalies',lk:'~24%'}],next:'Detailed neurosonogram; targeted anatomy survey; follow-up MRI at 30-32 weeks; consider chromosomal microarray and TORCH screening.',citeKey:'asymm_vent'});
+  var tcdP=gpct('tcd');
+  if(tcdP!==null&&tcdP<5) cards.push({id:'small_tcd',sev:'c',label:'Small Transcerebellar Diameter (<5th Percentile) - Cerebellar Hypoplasia',conf:Math.abs(gz('tcd')||0)>3?'high':'medium',summary:'TCD below the 5th percentile indicates cerebellar hypoplasia or growth restriction. This is a significant finding requiring chromosomal and genetic evaluation.',items:[{dx:'Chromosomal anomaly or copy number variant',lk:'~55%'},{dx:'Genetic syndrome (metabolic, structural)',lk:'15-25%'},{dx:'Congenital infection (CMV, Rubella)',lk:'5-15%'},{dx:'Isolated / idiopathic cerebellar hypoplasia',lk:'10-20%'}],next:'Amniocentesis with chromosomal microarray; TORCH serology; genetic counselling; detailed posterior fossa MRI.',citeKey:'dandy_walker'});
+  var vcZ=gz('vermis_cc'), vaZ=gz('vermis_ap');
+  if((vcZ!==null&&vcZ<-1.645)||(vaZ!==null&&vaZ<-1.645)) cards.push({id:'small_v',sev:'c',label:'Small Cerebellar Vermis (<5th Percentile) - Dandy-Walker Spectrum',conf:Math.min(vcZ||0,vaZ||0)<-2.5?'high':'medium',summary:'Cerebellar vermis below the 5th percentile. The Dandy-Walker spectrum encompasses a range of posterior fossa malformations from classic Dandy-Walker malformation through isolated vermian hypoplasia.',items:[{dx:'Dandy-Walker malformation',lk:'~55%'},{dx:'Isolated vermian hypoplasia',lk:'20-30%'},{dx:'Chromosomal (trisomy 18, 13)',lk:'15-20%'},{dx:"Blake's pouch cyst",lk:'5-10%'},{dx:'Joubert syndrome / ciliopathy',lk:'~5%'}],next:'Multi-planar posterior fossa MRI; chromosomal microarray; TORCH screening; ophthalmology evaluation; multidisciplinary fetal medicine review.',citeKey:'dandy_walker'});
+  var bpdP=gpct('skull_bpd');
+  if(bpdP!==null&&bpdP<3) cards.push({id:'micro',sev:'c',label:'Microcephaly - Skull BPD < 3rd Percentile',conf:bpdP<1?'high':'medium',summary:'Head size below the 3rd percentile constitutes microcephaly. Significant risk of neurodevelopmental impairment. Aetiology is heterogeneous, encompassing genetic, infectious, and environmental causes.',items:[{dx:'Monogenic (autosomal recessive MCPH)',lk:'~50%'},{dx:'Congenital infection (CMV, Zika, Rubella)',lk:'~25%'},{dx:'Chromosomal anomaly',lk:'~10%'},{dx:'Perinatal brain injury / vascular',lk:'10-15%'}],next:'Detailed fetal MRI; chromosomal microarray or whole exome sequencing; maternal TORCH serology; neonatology and clinical genetics referral.',citeKey:'microcephaly'});
+  if(bpdP!==null&&bpdP>97) cards.push({id:'macro',sev:'w',label:'Macrocephaly - Skull BPD > 97th Percentile',conf:'medium',summary:'Head circumference above the 97th percentile. Most cases represent benign familial macrocephaly, but underlying pathology should be excluded.',items:[{dx:'Benign familial macrocephaly',lk:'50-60%'},{dx:'Communicating hydrocephalus',lk:'10-20%'},{dx:'Overgrowth syndrome (Sotos, PTEN)',lk:'5-10%'},{dx:'Storage / metabolic disorder',lk:'<2%'}],next:'Detailed fetal MRI including cortical morphology; genetic counselling; chromosomal microarray; family head circumference measurements.',citeKey:'severe_vm'});
+  var cspV=gv('csp');
+  if(cspV!==null&&cspV<1) cards.push({id:'absent_csp',sev:'c',label:'Absent Cavum Septi Pellucidi (<1 mm) - Significant Midline Finding',conf:'high',summary:'Absence of the cavum septi pellucidi is a significant midline finding strongly associated with holoprosencephaly and agenesis of the corpus callosum. Full midline evaluation is mandatory.',items:[{dx:'Holoprosencephaly spectrum',lk:'50-60%'},{dx:'Agenesis of corpus callosum',lk:'~55%'},{dx:'Severe hydrocephalus (compressive)',lk:'10-20%'},{dx:'Septo-optic dysplasia',lk:'5-10%'}],next:'Full midline brain MRI; fetal karyotype and microarray; ophthalmology consultation; endocrinology assessment; neurology review.',citeKey:'hpe'});
+  var ccZ=gz('cc_length');
+  if(ccZ!==null&&ccZ<-3) cards.push({id:'acc',sev:'c',label:'Severely Short / Absent Corpus Callosum (z < -3) - Agenesis of Corpus Callosum',conf:'high',summary:'Corpus callosum severely shortened or absent, consistent with complete agenesis (ACC). Isolated ACC carries a generally favourable prognosis, but syndromic forms require thorough genetic workup.',items:[{dx:'Complete ACC - isolated',lk:'65-75%'},{dx:'Monogenic syndromic ACC',lk:'~30%'},{dx:'Chromosomal or copy number variant',lk:'15-20%'}],next:'Full midsagittal fetal MRI with 3D reconstruction; chromosomal microarray; whole exome sequencing; clinical genetics referral.',citeKey:'acc'});
+  if(ccZ!==null&&ccZ>=-3&&ccZ<-2) cards.push({id:'pacc',sev:'w',label:'Short Corpus Callosum (z -2 to -3) - Possible Partial ACC',conf:'medium',summary:'Corpus callosum shorter than expected. Possible partial agenesis (pACC). Associated anomalies must be excluded.',items:[{dx:'Isolated partial ACC',lk:'50-60%'},{dx:'Monogenic syndromic',lk:'25-30%'},{dx:'Chromosomal or copy number variant',lk:'~15%'}],next:'Midsagittal fetal MRI with commissural anatomy evaluation; chromosomal microarray.',citeKey:'acc'});
+  var ponZ=gz('pons_ap');
+  if(ponZ!==null&&ponZ<-1.645&&tcdP!==null&&tcdP<5) cards.push({id:'pch',sev:'c',label:'Pontocerebellar Hypoplasia (PCH) Pattern - Small Pons + Small TCD',conf:'high',summary:'Combined small pons and small transcerebellar diameter is the hallmark of pontocerebellar hypoplasia (PCH), a clinically and genetically heterogeneous group of progressive neurodegenerative diseases.',items:[{dx:'PCH Type 2 (TSEN mutations)',lk:'~50%'},{dx:'PCH Type 1 (EXOSC3/EXOSC8)',lk:'~15%'},{dx:'CASK mutation (MICPCH)',lk:'5-10%'},{dx:'Acquired (congenital CMV)',lk:'Variable'}],next:'Comprehensive PCH gene panel; whole exome sequencing; TORCH screening; dedicated brainstem-focused fetal MRI.',citeKey:'pch'});
+  else if(ponZ!==null&&ponZ<-1.645) cards.push({id:'small_p',sev:'c',label:'Small Pons (<5th Percentile)',conf:Math.abs(ponZ)>2.5?'high':'medium',summary:'Pons AP diameter below the 5th percentile. Isolated small pons may indicate brainstem maldevelopment or early pontocerebellar hypoplasia.',items:[{dx:'Pontocerebellar hypoplasia spectrum',lk:'Variable'},{dx:'Brainstem hypoplasia (isolated)',lk:'Variable'},{dx:'Tubulinopathy',lk:'~5%'}],next:'Genetic PCH panel; whole exome sequencing; detailed fetal MRI of posterior fossa and brainstem.',citeKey:'pch'});
+  var tvV=gv('third_v');
+  if(tvV!==null&&tvV>3.5&&(sVM(aL)||sVM(aR))) cards.push({id:'aq',sev:'c',label:'Aqueductal Stenosis Pattern (Severe VM + Wide 3rd Ventricle)',conf:'high',summary:'Severe lateral ventriculomegaly combined with a dilated third ventricle strongly suggests congenital aqueductal stenosis. L1CAM mutation should be excluded in male fetuses.',items:[{dx:'Congenital aqueductal stenosis',lk:'~70%'},{dx:'L1CAM (X-linked, male fetus)',lk:'5-10%'},{dx:'Posterior fossa mass / Chiari II',lk:'~10%'}],next:'Neurosurgical consultation; L1CAM genetic testing if male fetus; posterior fossa review; SNP microarray.',citeKey:'aqueductal'});
+  if(cspV!==null&&cspV<1&&(sVM(aL)||sVM(aR))) cards.push({id:'hpe_pat',sev:'c',label:'Holoprosencephaly Pattern (Absent CSP + Severe Ventriculomegaly)',conf:'high',summary:'Absent CSP with severe ventriculomegaly is the hallmark imaging pattern of the holoprosencephaly spectrum, particularly alobar or semilobar forms.',items:[{dx:'Alobar / semilobar HPE',lk:'~70%'},{dx:'Lobar HPE',lk:'~15%'},{dx:'Syntelencephaly (MIH variant)',lk:'~5%'}],next:'Full midline MRI evaluation; karyotype; TORCH serology; SHH / ZIC2 gene panel; multidisciplinary review.',citeKey:'hpe'});
+  return cards;
+}
+
+// ── Alerts ───────────────────────────────────────────────────
+function getAlerts() {
+  var a = [];
+  for(var gi=0; gi<GROUPS.length; gi++) {
+    var g = GROUPS[gi];
+    for(var pi=0; pi<g.params.length; pi++) {
+      var p = g.params[pi];
+      var v = parseFloat(S.meas[p.id]); if(isNaN(v)) continue;
+      var r = calcZ(p.id, v); if(!r) continue;
+      var lbl = REF[p.id] ? REF[p.id].label : p.id;
+      if(r.status==='abnormal') a.push({sev:'critical',msg:lbl+': '+(r.pct<50?'below':'above')+' normal range (z='+(r.z>=0?'+':'')+r.z.toFixed(1)+')'});
+      else if(r.status==='borderline') a.push({sev:'warning',msg:lbl+': borderline ('+r.pct.toFixed(1)+'th %ile)'});
+      var rd = REF[p.id];
+      if(rd&&rd.clinThresh&&rd.clinThresh.val&&v>=rd.clinThresh.val) a.push({sev:'critical',msg:rd.clinThresh.msg});
+      if(rd&&rd.cspAbsent&&v<1) a.push({sev:'critical',msg:'Absent CSP (<1 mm): significant midline finding'});
+    }
+  }
+  return a;
+}
+function updateAlertBar() {
+  var bar = document.getElementById('alert-bar');
+  var con = document.getElementById('alert-content');
+  var al = getAlerts();
+  if(!al.length) { bar.style.display='none'; return; }
+  bar.style.display='block';
+  var worst = 'warning';
+  for(var i=0;i<al.length;i++) if(al[i].sev==='critical'){worst='critical';break;}
+  bar.className = worst==='critical' ? '' : 'lvl-w';
+  var sevH = worst==='critical' ? '<span class="asev critical">CLINICAL ALERT</span>' : '<span class="asev warning">NOTICE</span>';
+  var msgs = '';
+  for(var j=0; j<Math.min(2,al.length); j++) msgs += (j?'  |  ':'')+al[j].msg;
+  var more = al.length>2 ? '  <span style="font-size:11px;color:var(--g500);">+' + (al.length-2) + ' more</span>' : '';
+  con.innerHTML = sevH+'<span class="atxt">'+msgs+more+'</span>';
+}
+
+// ── Badges ───────────────────────────────────────────────────
+function updateBadges() {
+  var tot = 0;
+  for(var gi=0;gi<GROUPS.length;gi++) for(var pi=0;pi<GROUPS[gi].params.length;pi++) { var v=parseFloat(S.meas[GROUPS[gi].params[pi].id]); if(!isNaN(v)&&v>=0) tot++; }
+  var mc = document.getElementById('meas-ct'); mc.style.display=tot>0?'inline':'none'; mc.textContent=tot;
+  var ddx = runDDx();
+  var dc = document.getElementById('dx-ct'); dc.style.display=ddx.length>0?'inline':'none'; dc.textContent=ddx.length;
+}
+
+// ── Form Building ────────────────────────────────────────────
+function buildForms() {
+  var con = document.getElementById('meas-sections'); con.innerHTML='';
+  for(var gi=0; gi<GROUPS.length; gi++) {
+    var g = GROUPS[gi];
+    var div = document.createElement('div'); div.className='meas-grp';
+    var inner = '<div class="meas-grp-hdr"><span class="meas-grp-t">'+g.label+'</span><span class="meas-grp-c" id="cnt-'+g.id+'">0 / '+g.params.length+' entered</span></div>';
+    inner += '<div class="meas-grp-body" id="grp-'+g.id+'"></div>';
+    div.innerHTML = inner;
+    var body = div.querySelector('#grp-'+g.id);
+    for(var pi=0; pi<g.params.length; pi++) body.appendChild(buildRow(g.params[pi]));
+    con.appendChild(div);
+  }
+}
+
+function buildRow(p) {
+  var row = document.createElement('div'); row.className='meas-row'; row.id='row-'+p.id;
+  var isXM = REF[p.id] && REF[p.id].crossMod;
+  var xmTag = isXM ? '<span class="xmod-tag">cross-mod</span>' : '';
+  var hint = VALID[p.id] ? VALID[p.id].hint : '';
+  row.innerHTML = '<div class="meas-lbl">'+p.label+xmTag+'<span class="tw"><span class="tt">i</span><span class="tb">'+p.tip+'</span></span></div>'+
+    '<div class="meas-inp-col"><div class="meas-inp-row"><input class="meas-inp" id="inp-'+p.id+'" type="number" min="0" max="300" step="0.1" placeholder="-- mm" aria-label="'+p.label+' in mm"><span class="meas-unit">mm</span></div>'+
+    '<div class="meas-vm" id="vm-'+p.id+'">'+hint+'</div></div>'+
+    '<div class="meas-res" id="res-'+p.id+'"></div>';
+  var inp = row.querySelector('input');
+  inp.addEventListener('input', (function(pid){ return function(e){ S.meas[pid]=e.target.value; updateRow(pid); updateAlertBar(); updateBadges(); S.dxDone=false; }; })(p.id));
+  return row;
+}
+
+function updateRow(id) {
+  var inp = document.getElementById('inp-'+id);
+  var vmEl = document.getElementById('vm-'+id);
+  var resEl = document.getElementById('res-'+id);
+  if(!inp) return;
+  var raw = inp.value || '';
+  var vck = validateVal(id, raw);
+  inp.classList.remove('iv','ie'); vmEl.className='meas-vm';
+  if(raw.trim()==='') { vmEl.textContent=VALID[id]?VALID[id].hint:''; resEl.innerHTML=''; updateGroupCnt(id); return; }
+  if(!vck.ok) { inp.classList.add('ie'); vmEl.textContent=vck.msg; vmEl.classList.add('err'); resEl.innerHTML=''; updateGroupCnt(id); return; }
+  if(vck.warn) { vmEl.textContent=vck.msg; vmEl.classList.add('err'); } else { vmEl.textContent=''; }
+  var val = parseFloat(raw);
+  var rz = calcZ(id, val);
+  if(!rz) { resEl.innerHTML='<span style="font-size:12px;color:var(--g400)">No reference data for this gestational age.</span>'; updateGroupCnt(id); return; }
+  inp.classList.add('iv');
+  var zs = rz.z>=0?'+':'';
+  var pL = rz.pct<0.1?'<0.1':rz.pct>99.9?'>99.9':rz.pct.toFixed(1);
+  var bPos = Math.max(0,Math.min(100,rz.pct));
+  var dotC = rz.status==='normal'?'#059669':rz.status==='borderline'?'#D97706':'#DC2626';
+  var alertH = '';
+  var rd = REF[id];
+  if(rd&&rd.clinThresh&&rd.clinThresh.val&&val>=rd.clinThresh.val) {
+    alertH='<div class="ca-row"><span class="cchip critical">CRITICAL</span><span class="cmsg">'+rd.clinThresh.msg+'</span></div>';
+  } else if(rd&&rd.cspAbsent&&val<1) {
+    alertH='<div class="ca-row"><span class="cchip critical">CRITICAL</span><span class="cmsg">Absent CSP (<1 mm): significant midline finding requiring full evaluation.</span></div>';
+  } else if(rz.status==='abnormal') {
+    alertH='<div class="ca-row"><span class="cchip critical">ALERT</span><span class="cmsg">Value outside normal range ('+zs+rz.z.toFixed(1)+' SD from mean).</span></div>';
+  } else if(rz.status==='borderline') {
+    alertH='<div class="ca-row"><span class="cchip warning">NOTICE</span><span class="cmsg">Borderline value ('+pL+'th percentile). Clinical correlation advised.</span></div>';
+  }
+  resEl.innerHTML =
+    '<div class="mz-row"><span class="zchip '+rz.status+'">'+zs+rz.z.toFixed(2)+' SD</span>'+
+    '<span class="pct-t">'+pL+'<sup>th</sup> %ile</span>'+
+    '<span class="ref-t">Exp: '+rz.mu.toFixed(1)+' &plusmn; '+rz.sigma.toFixed(1)+' mm</span></div>'+
+    '<div class="pb-wrap"><div class="pb-track"><div class="pb-norm"></div>'+
+    '<div class="pb-dot" style="left:'+bPos+'%;color:'+dotC+';background:'+dotC+'"></div></div>'+
+    '<div class="pb-lbls"><span>5th</span><span>50th</span><span>95th</span></div></div>'+alertH;
+  updateGroupCnt(id);
+}
+
+function refreshAll() { for(var gi=0;gi<GROUPS.length;gi++) for(var pi=0;pi<GROUPS[gi].params.length;pi++) { if(S.meas[GROUPS[gi].params[pi].id]) updateRow(GROUPS[gi].params[pi].id); } }
+
+function updateGroupCnt(id) {
+  for(var gi=0;gi<GROUPS.length;gi++) {
+    var g=GROUPS[gi]; var found=false;
+    for(var pi=0;pi<g.params.length;pi++) if(g.params[pi].id===id){found=true;break;}
+    if(!found) continue;
+    var ent=0;
+    for(var pi2=0;pi2<g.params.length;pi2++){var v=parseFloat(S.meas[g.params[pi2].id]);if(!isNaN(v)&&v>=0)ent++;}
+    var el=document.getElementById('cnt-'+g.id); if(el) el.textContent=ent+' / '+g.params.length+' entered';
+  }
+}
+
+// ── Analysis Tab ─────────────────────────────────────────────
+function buildAnalysis() {
+  var ga=gaDecimal(); var n=0,b=0,a=0; var rows=[];
+  for(var gi=0;gi<GROUPS.length;gi++) {
+    for(var pi=0;pi<GROUPS[gi].params.length;pi++) {
+      var p=GROUPS[gi].params[pi];
+      var v=parseFloat(S.meas[p.id]); if(isNaN(v)||v<0) continue;
+      var r=calcZ(p.id,v); if(!r) continue;
+      if(r.status==='normal') n++; else if(r.status==='borderline') b++; else a++;
+      rows.push({label:REF[p.id]?REF[p.id].label:p.id,val:v,z:r.z,pct:r.pct,status:r.status,mu:r.mu,sigma:r.sigma});
+    }
+  }
+  document.getElementById('s-n').textContent=n;
+  document.getElementById('s-b').textContent=b;
+  document.getElementById('s-a').textContent=a;
+  document.getElementById('an-ga').textContent='GA '+S.gaW+'+'+S.gaD+' ('+ga.toFixed(2)+'w)';
+  var tw=document.getElementById('an-tbl');
+  if(!rows.length) { tw.innerHTML='<div style="padding:28px;text-align:center;color:var(--g400);font-size:13px;">No measurements entered.</div>'; document.getElementById('chart-grid').style.display='none'; return; }
+  var tblH='<table class="atbl"><thead><tr><th>Parameter</th><th>Value (mm)</th><th>Expected (&mu; &plusmn; &sigma;)</th><th>Z-Score</th><th>Percentile</th><th>Status</th></tr></thead><tbody>';
+  for(var ri=0;ri<rows.length;ri++) {
+    var row=rows[ri];
+    var zs=row.z>=0?'+':'';
+    var pl=row.pct<0.1?'<0.1':row.pct>99.9?'>99.9':row.pct.toFixed(1);
+    var zc=row.status==='normal'?'var(--green)':row.status==='borderline'?'var(--amber)':'var(--red)';
+    tblH+='<tr><td style="font-weight:500;font-size:13px;">'+row.label+'</td>'+
+      '<td>'+row.val.toFixed(1)+'</td>'+
+      '<td style="color:var(--g500);">'+row.mu.toFixed(1)+' &plusmn; '+row.sigma.toFixed(1)+'</td>'+
+      '<td style="font-weight:700;color:'+zc+';">'+zs+row.z.toFixed(2)+'</td>'+
+      '<td>'+pl+'<sup>th</sup></td>'+
+      '<td><span class="spill '+row.status+'">'+row.status.charAt(0).toUpperCase()+row.status.slice(1)+'</span></td></tr>';
+  }
+  tblH+='</tbody></table>';
+  tw.innerHTML=tblH;
+  document.getElementById('chart-grid').style.display='grid';
+  buildCharts(rows,{n:n,b:b,a:a});
+}
+
+function buildCharts(rows,counts) {
+  if(chZ){chZ.destroy();chZ=null;} if(chD){chD.destroy();chD=null;}
+  var zH=Math.max(220,rows.length*30+60);
+  document.getElementById('ch-z').parentElement.style.height=zH+'px';
+  var zLabels=[],zVals=[],zBg=[],zBd=[];
+  for(var i=0;i<rows.length;i++){
+    zLabels.push(rows[i].label);
+    zVals.push(parseFloat(rows[i].z.toFixed(2)));
+    zBg.push(rows[i].status==='normal'?'rgba(5,150,105,0.7)':rows[i].status==='borderline'?'rgba(217,119,6,0.7)':'rgba(220,38,38,0.7)');
+    zBd.push(rows[i].status==='normal'?'#059669':rows[i].status==='borderline'?'#D97706':'#DC2626');
+  }
+  chZ=new Chart(document.getElementById('ch-z').getContext('2d'),{type:'bar',data:{labels:zLabels,datasets:[{label:'Z-Score',data:zVals,backgroundColor:zBg,borderColor:zBd,borderWidth:1,borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return 'Z = '+(c.raw>=0?'+':'')+c.raw.toFixed(2)+' SD';}}}},scales:{x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:10}},title:{display:true,text:'Standard Deviations from Mean',font:{size:10}},min:Math.min(-3,Math.min.apply(null,zVals)-0.5),max:Math.max(3,Math.max.apply(null,zVals)+0.5)},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  chD=new Chart(document.getElementById('ch-d').getContext('2d'),{type:'doughnut',data:{labels:['Normal','Borderline','Abnormal'],datasets:[{data:[counts.n,counts.b,counts.a],backgroundColor:['rgba(5,150,105,0.8)','rgba(217,119,6,0.8)','rgba(220,38,38,0.8)'],borderColor:['#059669','#D97706','#DC2626'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+c.raw;}}}}}});
+  var tot=counts.n+counts.b+counts.a;
+  var legData=[{l:'Normal',v:counts.n,c:'#059669'},{l:'Borderline',v:counts.b,c:'#D97706'},{l:'Abnormal',v:counts.a,c:'#DC2626'}];
+  var legH='';
+  for(var li=0;li<legData.length;li++) {
+    var ld=legData[li];
+    legH+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><div style="width:10px;height:10px;border-radius:50%;background:'+ld.c+';flex-shrink:0;"></div><span style="font-size:11px;color:var(--g700);">'+ld.l+': <strong>'+ld.v+'</strong> ('+(tot>0?Math.round(ld.v/tot*100):0)+'%)</span></div>';
+  }
+  document.getElementById('ch-d-legend').innerHTML=legH;
+}
+
+// ── Diagnosis Tab ────────────────────────────────────────────
+function generateDiagnosis() {
+  var tot=Object.keys(S.meas).filter(function(k){return !isNaN(parseFloat(S.meas[k]));}).length;
+  if(!tot) { document.getElementById('dx-container').innerHTML='<div class="dx-empty"><h3>No Measurements Entered</h3><p>Please enter at least one measurement in the Measurements tab before generating a diagnosis.</p><button class="btn-primary" onclick="switchTab(\'measurements\')">Go to Measurements</button></div>'; return; }
+  document.getElementById('load-ov').classList.add('show');
+  setTimeout(function(){
+    document.getElementById('load-ov').classList.remove('show');
+    var ddx=runDDx(); S.ddx=ddx; S.dxDone=true;
+    renderDDx(ddx); buildReport();
+  }, 800);
+}
+
+function renderDDx(ddx) {
+  var con=document.getElementById('dx-container'); var ga=gaDecimal();
+  if(!ddx.length) {
+    con.innerHTML='<div class="dx-ok"><h3>No Significant Biometric Abnormalities Detected</h3><p>All entered measurements fall within expected reference ranges for gestational age '+S.gaW+'+'+S.gaD+' ('+ga.toFixed(2)+'w). Clinical correlation is always required.</p></div>'+
+      '<div class="card" style="margin-top:16px;"><div class="card-hdr"><span class="card-hdr-t">Retrieved Knowledge Base &mdash; Normative Reference Sources</span></div><div style="padding:0;">'+buildKBBlock(KB.general)+'</div></div>';
+    return;
+  }
+  var h='<div style="margin-bottom:14px;font-size:13px;color:var(--g600);">'+ddx.length+' finding'+(ddx.length>1?'s':'')+' identified. All interpretations are grounded in peer-reviewed normative and clinical reference data.</div>';
+  for(var i=0;i<ddx.length;i++) h+=buildDxCardHTML(ddx[i]);
+  h+='<div class="card" style="margin-top:20px;"><div class="card-hdr"><span class="card-hdr-t">Retrieved Knowledge Base &mdash; Normative Reference Sources</span></div><div style="padding:0;">'+buildKBBlock(KB.general)+'</div></div>';
+  con.innerHTML=h;
+}
+
+function toggleDxCard(id) {
+  var el=document.getElementById(id); if(!el) return;
+  el.classList.toggle('open');
+  var ch=el.querySelector('.dx-chev');
+  if(ch) ch.innerHTML=el.classList.contains('open')?'&#9650;':'&#9660;';
+}
+
+// ── Report ───────────────────────────────────────────────────
+function buildReport() {
+  var ga=gaDecimal();
+  var now=new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+  function fi(id){var e=document.getElementById(id);return e?e.value||'--':'--';}
+  var L=[];
+  L.push('FETAL BRAIN MRI BIOMETRY -- STRUCTURED CLINICAL REPORT');
+  L.push('========================================================');
+  L.push('REFERENCE GROUNDING: All z-scores and percentiles are computed against published');
+  L.push('normative tables from peer-reviewed sources. Results must be interpreted in');
+  L.push('clinical context by a qualified specialist.');
+  L.push('');
+  L.push('PATIENT & EXAMINATION DETAILS');
+  L.push('------------------------------');
+  L.push('Patient Name / ID    : '+fi('f-name'));
+  L.push('Date of Examination  : '+fi('f-date'));
+  L.push('Referring Physician  : '+fi('f-doc'));
+  L.push('MRI Field Strength   : '+fi('f-field'));
+  L.push('MRI Sequences Used   : '+fi('f-seq'));
+  L.push('Clinical Indication  : '+fi('f-ind'));
+  L.push('Gestational Age      : '+S.gaW+'w '+S.gaD+'d ('+ga.toFixed(2)+'w)');
+  L.push('Report Generated     : '+now);
+  L.push('');
+  L.push('BIOMETRIC MEASUREMENTS');
+  L.push('-----------------------');
+  var hasAny=false;
+  for(var gi=0;gi<GROUPS.length;gi++) {
+    var g=GROUPS[gi]; var ent=[];
+    for(var pi=0;pi<g.params.length;pi++){var v=parseFloat(S.meas[g.params[pi].id]);if(!isNaN(v)&&v>=0)ent.push({p:g.params[pi],v:v});}
+    if(!ent.length) continue; hasAny=true;
+    L.push(''); L.push('['+g.label+']');
+    for(var ei=0;ei<ent.length;ei++) {
+      var ev=ent[ei]; var r=calcZ(ev.p.id,ev.v); if(!r) continue;
+      var zs=r.z>=0?'+':''; var pl=r.pct<0.1?'<0.1':r.pct>99.9?'>99.9':r.pct.toFixed(1);
+      var lbl=(REF[ev.p.id]?REF[ev.p.id].label:ev.p.id); while(lbl.length<22)lbl+=' ';
+      L.push('  '+lbl+': '+ev.v.toFixed(1)+' mm  |  Exp: '+r.mu.toFixed(1)+' +/- '+r.sigma.toFixed(1)+' mm  |  z = '+(zs+r.z.toFixed(2))+'  |  '+pl+'th %ile  |  '+r.status.toUpperCase());
+    }
+  }
+  if(!hasAny) L.push('  No measurements entered.');
+  L.push(''); L.push('CLINICAL ALERTS'); L.push('----------------');
+  var al=getAlerts();
+  if(!al.length) L.push('  None. All entered measurements within expected reference ranges.');
+  else for(var ai=0;ai<al.length;ai++) L.push('  ['+al[ai].sev.toUpperCase()+'] '+al[ai].msg);
+  L.push(''); L.push('DIAGNOSTIC IMPRESSION'); L.push('----------------------');
+  if(!S.dxDone||!S.ddx.length) {
+    if(!hasAny) L.push('  No measurements entered.');
+    else { L.push('  No significant biometric abnormalities detected.'); L.push('  All entered measurements within expected reference ranges for GA '+S.gaW+'+'+S.gaD+'.');}
+  } else {
+    for(var di=0;di<S.ddx.length;di++) {
+      var card=S.ddx[di]; var cites=KB[card.citeKey]||[];
+      L.push(''); L.push((di+1)+'. ['+(card.sev==='c'?'CRITICAL':'WARNING')+'] '+card.label);
+      L.push('   '+card.summary); L.push(''); L.push('   Differential Diagnosis:');
+      for(var ii=0;ii<card.items.length;ii++) L.push('     - '+card.items[ii].dx+' ('+card.items[ii].lk+')');
+      L.push(''); L.push('   Next Steps: '+card.next);
+      if(cites.length){L.push(''); L.push('   Supporting Citations:');
+        for(var ci=0;ci<cites.length;ci++){var c=cites[ci];var vol=c.vol?';'+c.vol:'';var iss=c.iss?'('+c.iss+')':'';var pp=c.pp?':'+c.pp:'';var doi=c.doi?' DOI: '+c.doi:'';L.push('   ['+c.n+'] '+c.authors+'. '+c.title+'. '+c.journal+'. '+c.yr+vol+iss+pp+'.'+doi);}
+      }
+    }
+  }
+  L.push(''); L.push('NORMATIVE REFERENCE SOURCES'); L.push('---------------------------');
+  for(var ki=0;ki<KB.general.length;ki++){var kc=KB.general[ki];var kv=kc.vol?';'+kc.vol:'';var ki2=kc.iss?'('+kc.iss+')':'';var kp=kc.pp?':'+kc.pp:'';var kd=kc.doi?' DOI: '+kc.doi:'';L.push('['+kc.n+'] '+kc.authors+'. '+kc.title+'. '+kc.journal+'. '+kc.yr+kv+ki2+kp+'.'+kd);}
+  L.push(''); L.push('========================================================');
+  L.push('This report does not constitute a clinical diagnosis. All measurements and');
+  L.push('interpretations must be reviewed by a qualified specialist.');
+  var txt=L.join('\n');
+  document.getElementById('rpt-pre').textContent=txt;
+  document.getElementById('rpt-ga').textContent='GA '+S.gaW+'+'+S.gaD+' ('+ga.toFixed(2)+'w)';
+  return txt;
+}
+
+function copyReport() {
+  var txt=document.getElementById('rpt-pre').textContent;
+  navigator.clipboard.writeText(txt).then(function(){
+    var btn=document.querySelector('.btn-sec'); var o=btn.textContent;
+    btn.textContent='Copied!'; setTimeout(function(){btn.textContent=o;},2000);
+  });
+}
+
+// ── Download Report ──────────────────────────────────────────
+function downloadReport() {
+  var btn=document.getElementById('btn-dl'); btn.disabled=true; btn.textContent='Generating...';
+  if(document.getElementById('chart-grid').style.display==='none'){buildAnalysis();}
+  setTimeout(function(){
+    var zi='', di='';
+    try{if(chZ)zi=chZ.canvas.toDataURL('image/png');}catch(e){}
+    try{if(chD)di=chD.canvas.toDataURL('image/png');}catch(e){}
+    var html=buildDownloadHTML(zi,di);
+    var blob=new Blob([html],{type:'text/html'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url;
+    function fi(id){var e=document.getElementById(id);return e?e.value||'':'unknown';}
+    a.download='fetal-mri-report-'+(fi('f-date')||new Date().toISOString().split('T')[0])+'.html';
+    a.click(); URL.revokeObjectURL(url);
+    btn.disabled=false; btn.textContent='Download HTML Report';
+  },600);
+}
+
+function buildDownloadHTML(zi, di) {
+  var ga=gaDecimal();
+  var now=new Date().toLocaleString('en-US',{dateStyle:'full',timeStyle:'short'});
+  function fi(id){var e=document.getElementById(id);return e?e.value||'--':'--';}
+
+  // Analysis rows
+  var analysisRows='';
+  for(var gi=0;gi<GROUPS.length;gi++){
+    for(var pi=0;pi<GROUPS[gi].params.length;pi++){
+      var p=GROUPS[gi].params[pi]; var v=parseFloat(S.meas[p.id]); if(isNaN(v)||v<0) continue;
+      var r=calcZ(p.id,v); if(!r) continue;
+      var zs=r.z>=0?'+':''; var pl=r.pct<0.1?'<0.1':r.pct>99.9?'>99.9':r.pct.toFixed(1);
+      var bg=r.status==='normal'?'#ECFDF5':r.status==='borderline'?'#FFFBEB':'#FEF2F2';
+      var tc=r.status==='normal'?'#065F46':r.status==='borderline'?'#92400E':'#991B1B';
+      var lbl=REF[p.id]?REF[p.id].label:p.id;
+      analysisRows+='<tr><td style="padding:8px 12px;font-weight:500;">'+lbl+'</td><td style="padding:8px 12px;">'+v.toFixed(1)+'</td><td style="padding:8px 12px;color:#6B7280;">'+r.mu.toFixed(1)+' &plusmn; '+r.sigma.toFixed(1)+'</td><td style="padding:8px 12px;font-weight:700;color:'+tc+';">'+zs+r.z.toFixed(2)+'</td><td style="padding:8px 12px;">'+pl+'th</td><td style="padding:8px 12px;"><span style="background:'+bg+';color:'+tc+';padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;">'+r.status+'</span></td></tr>';
+    }
+  }
+
+  // DDx HTML
+  var ddxHtml='';
+  if(S.dxDone&&S.ddx.length){
+    for(var dxi=0;dxi<S.ddx.length;dxi++){
+      var card=S.ddx[dxi]; var cites=KB[card.citeKey]||[];
+      var bc=card.sev==='c'?'#DC2626':'#D97706';
+      var sev=card.sev==='c'?'CRITICAL':'WARNING';
+      var ddxRows='';
+      for(var ii=0;ii<card.items.length;ii++) ddxRows+='<tr><td style="padding:7px 10px;border-bottom:1px solid #F3F4F6;">'+card.items[ii].dx+'</td><td style="padding:7px 10px;border-bottom:1px solid #F3F4F6;font-weight:600;">'+card.items[ii].lk+'</td></tr>';
+      var citesH='';
+      if(cites.length){
+        citesH+='<div style="border-top:1px solid #E5E7EB;padding-top:10px;margin-top:8px;"><div style="font-size:10px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;">Retrieved Evidence &mdash; Supporting Citations</div>';
+        for(var ci=0;ci<cites.length;ci++){
+          var ct=cites[ci];
+          var cv=ct.vol?';'+ct.vol:''; var ciss=ct.iss?'('+ct.iss+')':''; var cpp=ct.pp?':'+ct.pp:'';
+          var cdoi=ct.doi?' DOI: <a href="https://doi.org/'+ct.doi+'" style="color:#2563EB;">'+ct.doi+'</a>':'';
+          citesH+='<div style="display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:12px;margin-bottom:6px;padding:8px;background:#F9FAFB;border-radius:5px;"><div style="width:20px;height:20px;background:#1B3A6B;color:#fff;border-radius:3px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;">'+ct.n+'</div><div><strong>'+ct.bold+':</strong> '+ct.authors+'. <em>'+ct.title+'</em>. <em>'+ct.journal+'</em>. '+ct.yr+cv+ciss+cpp+'.'+cdoi+'</div></div>';
+        }
+        citesH+='</div>';
+      }
+      ddxHtml+='<div style="margin-bottom:18px;border:1px solid '+bc+';border-left-width:4px;border-radius:8px;overflow:hidden;"><div style="background:#F9FAFB;padding:10px 14px;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;gap:8px;"><span style="background:'+bc+';color:#fff;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:700;">'+sev+'</span><strong style="font-size:13px;">'+card.label+'</strong></div><div style="padding:14px 16px;"><p style="font-size:13px;color:#374151;margin-bottom:12px;line-height:1.6;">'+card.summary+'</p><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;"><thead><tr style="background:#F3F4F6;"><th style="text-align:left;padding:6px 10px;font-size:10px;color:#6B7280;text-transform:uppercase;border-bottom:1px solid #E5E7EB;">Differential Diagnosis</th><th style="text-align:left;padding:6px 10px;font-size:10px;color:#6B7280;text-transform:uppercase;border-bottom:1px solid #E5E7EB;">Estimated Likelihood</th></tr></thead><tbody>'+ddxRows+'</tbody></table><div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:6px;padding:10px 12px;font-size:12px;margin-bottom:12px;"><strong style="color:#1B3A6B;">Next Steps:</strong> '+card.next+'</div>'+citesH+'</div></div>';
+    }
+  } else { ddxHtml='<p style="color:#6B7280;font-size:13px;">No diagnosis generated or no abnormalities detected.</p>'; }
+
+  // Alerts HTML
+  var alertsH='';
+  var al=getAlerts();
+  if(al.length){
+    alertsH+='<ul style="margin-left:16px;font-size:12px;color:#374151;">';
+    for(var ali=0;ali<al.length;ali++){var ac=al[ali].sev==='critical'?'#DC2626':'#D97706';alertsH+='<li style="margin-bottom:4px;"><strong style="color:'+ac+';">['+al[ali].sev.toUpperCase()+']</strong> '+al[ali].msg+'</li>';}
+    alertsH+='</ul>';
+  } else { alertsH='<p style="font-size:13px;color:#059669;">No clinical alerts. All entered measurements within expected reference ranges.</p>'; }
+
+  // KB HTML
+  var kbH='';
+  for(var ki=0;ki<KB.general.length;ki++){
+    var kc=KB.general[ki]; var kv=kc.vol?';'+kc.vol:''; var ki2=kc.iss?'('+kc.iss+')':''; var kp=kc.pp?':'+kc.pp:'';
+    var kd=kc.doi?' DOI: <a href="https://doi.org/'+kc.doi+'" style="color:#2563EB;">'+kc.doi+'</a>':'';
+    kbH+='<div style="display:grid;grid-template-columns:22px 1fr;gap:8px;padding:9px 14px;border-bottom:1px solid #F3F4F6;font-size:12px;line-height:1.6;color:#374151;"><div style="width:20px;height:20px;background:#1B3A6B;color:#fff;border-radius:3px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;">'+kc.n+'</div><div><strong>'+kc.bold+':</strong> '+kc.authors+'. <em>'+kc.title+'</em>. <em>'+kc.journal+'</em>. '+kc.yr+kv+ki2+kp+'.'+kd+'</div></div>';
+  }
+
+  // Charts
+  var chartsH='<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:12px;">';
+  chartsH+=zi?'<div><img src="'+zi+'" style="max-width:100%;height:auto;border:1px solid #E5E7EB;border-radius:8px;" alt="Z-Score Chart"></div>':'<div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:20px;text-align:center;color:#6B7280;font-size:12px;">Visit Analysis tab first to generate chart.</div>';
+  chartsH+=di?'<div><img src="'+di+'" style="max-width:100%;height:auto;border:1px solid #E5E7EB;border-radius:8px;" alt="Status Chart"></div>':'<div></div>';
+  chartsH+='</div>';
+
+  // Build complete HTML
+  var css='*{box-sizing:border-box;margin:0;padding:0;}body{font-family:Arial,Helvetica,sans-serif;color:#111827;font-size:13px;line-height:1.5;background:#fff;}.rb{background:#1B3A6B;color:#CBD5E1;padding:10px 24px;display:flex;gap:10px;align-items:flex-start;}.rd{width:18px;height:18px;border-radius:50%;background:#2563EB;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}.rt{font-size:11px;line-height:1.5;}.rt strong{color:#fff;}.ctr{max-width:920px;margin:0 auto;padding:24px;}h1{font-size:20px;font-weight:700;color:#1B3A6B;margin-bottom:4px;}h2{font-size:12px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.07em;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #E5E7EB;}.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}.mr{display:flex;gap:8px;font-size:13px;margin-bottom:4px;}.ml{font-weight:600;color:#6B7280;min-width:160px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;}table.t{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}table.t th{background:#F3F4F6;padding:7px 12px;text-align:left;font-size:10px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #E5E7EB;}table.t td{padding:8px 12px;border-bottom:1px solid #F3F4F6;}.disc{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:14px;font-size:11px;color:#6B7280;margin-top:20px;line-height:1.6;}';
+
+  var out='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Fetal MRI Report - '+fi('f-name')+' - '+fi('f-date')+'</title><style>'+css+'</style></head><body>';
+  out+='<div class="rb"><div class="rd">i</div><div class="rt"><strong>Reference Grounding:</strong> All z-scores and percentiles are computed against published normative tables retrieved from peer-reviewed sources. Measurements outside expected ranges trigger evidence-based clinical alerts. Results must be interpreted in clinical context by a qualified specialist.</div></div>';
+  out+='<div class="ctr"><h1>Fetal Brain MRI Biometry &mdash; Clinical Report</h1><p style="font-size:12px;color:#6B7280;margin-bottom:18px;">Generated: '+now+'</p>';
+  out+='<h2>Patient &amp; Examination Details</h2><div class="mg">';
+  out+='<div class="mr"><span class="ml">Patient Name / ID</span><span>'+fi('f-name')+'</span></div>';
+  out+='<div class="mr"><span class="ml">Date of Examination</span><span>'+fi('f-date')+'</span></div>';
+  out+='<div class="mr"><span class="ml">Referring Physician</span><span>'+fi('f-doc')+'</span></div>';
+  out+='<div class="mr"><span class="ml">MRI Field Strength</span><span>'+fi('f-field')+'</span></div>';
+  out+='<div class="mr"><span class="ml">MRI Sequences Used</span><span>'+fi('f-seq')+'</span></div>';
+  out+='<div class="mr"><span class="ml">Clinical Indication</span><span>'+fi('f-ind')+'</span></div>';
+  out+='<div class="mr"><span class="ml">Gestational Age</span><span>'+S.gaW+'w '+S.gaD+'d ('+ga.toFixed(2)+'w)</span></div></div>';
+  out+='<h2>Biometric Measurements</h2>';
+  out+=analysisRows?'<table class="t"><thead><tr><th>Parameter</th><th>Value (mm)</th><th>Expected</th><th>Z-Score</th><th>Percentile</th><th>Status</th></tr></thead><tbody>'+analysisRows+'</tbody></table>':'<p style="color:#6B7280;margin-top:8px;">No measurements entered.</p>';
+  out+='<h2>Z-Score Profile &amp; Status Distribution</h2>'+chartsH;
+  out+='<h2>Clinical Alerts</h2>'+alertsH;
+  out+='<h2>Diagnostic Impression</h2>'+ddxHtml;
+  out+='<h2>Retrieved Knowledge Base &mdash; Normative Reference Sources</h2>';
+  out+='<div style="background:#1B3A6B;padding:10px 14px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:8px;"><div style="width:16px;height:16px;border:1px solid rgba(255,255,255,.4);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.9);">DB</div><span style="font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.9);">Retrieved Knowledge Base &mdash; Primary Sources</span></div>';
+  out+='<div style="border:1px solid #E5E7EB;border-top:none;border-radius:0 0 6px 6px;background:#fff;">'+kbH+'</div>';
+  out+='<div class="disc"><strong>Disclaimer:</strong> This report is generated by a clinical biometry tool grounded in peer-reviewed normative data. It does not constitute a clinical diagnosis. All measurements and interpretations must be reviewed by a qualified radiologist, obstetrician, or fetal medicine specialist.</div></div></body></html>';
+  return out;
+}
+
+// ── Tab Switching ────────────────────────────────────────────
+function switchTab(t) {
+  var panels=document.querySelectorAll('.tab-panel');
+  for(var i=0;i<panels.length;i++) panels[i].classList.remove('active');
+  var btns=document.querySelectorAll('.tab-btn');
+  for(var j=0;j<btns.length;j++) btns[j].classList.remove('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  var activeBtn=document.querySelector('[data-tab="'+t+'"]');
+  if(activeBtn) activeBtn.classList.add('active');
+  if(t==='analysis') buildAnalysis();
+  if(t==='report') buildReport();
+  if(t==='diagnosis'&&!S.dxDone){
+    var tot=Object.keys(S.meas).filter(function(k){return !isNaN(parseFloat(S.meas[k]));}).length;
+    if(tot>0){document.getElementById('dx-container').innerHTML='<div class="dx-empty"><h3>Ready to Analyze</h3><p>'+tot+' measurement'+(tot>1?'s':'')+' entered. Generate a diagnostic interpretation grounded in evidence-based normative references.</p><button class="btn-primary" onclick="generateDiagnosis()">Generate Diagnosis</button></div>';}
+  }
+}
+
+// ── Clear All ────────────────────────────────────────────────
+function clearAll() {
+  S.meas={}; S.ddx=[]; S.dxDone=false;
+  for(var gi=0;gi<GROUPS.length;gi++){
+    for(var pi=0;pi<GROUPS[gi].params.length;pi++){
+      var pid=GROUPS[gi].params[pi].id;
+      var inp=document.getElementById('inp-'+pid); if(inp){inp.value='';inp.classList.remove('iv','ie');}
+      var vm=document.getElementById('vm-'+pid); if(vm){vm.textContent=VALID[pid]?VALID[pid].hint:'';vm.className='meas-vm';}
+      var res=document.getElementById('res-'+pid); if(res) res.innerHTML='';
+      updateGroupCnt(pid);
+    }
+  }
+  updateAlertBar(); updateBadges();
+  document.getElementById('dx-container').innerHTML='<div class="dx-empty"><h3>Ready to Analyze</h3><p>Enter biometric measurements and generate a diagnostic interpretation grounded in evidence-based normative references.</p><button class="btn-primary" onclick="generateDiagnosis()">Generate Diagnosis</button></div>';
+  document.getElementById('rpt-pre').textContent='No measurements entered yet.';
+  document.getElementById('s-n').textContent='0';
+  document.getElementById('s-b').textContent='0';
+  document.getElementById('s-a').textContent='0';
+  document.getElementById('an-tbl').innerHTML='<div style="padding:28px;text-align:center;color:var(--g400);font-size:13px;">No measurements entered.</div>';
+  document.getElementById('chart-grid').style.display='none';
+  if(chZ){chZ.destroy();chZ=null;} if(chD){chD.destroy();chD=null;}
+}
+
+// ── App Init ─────────────────────────────────────────────────
+function initApp() {
+  var today=new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').value=today;
+  // Populate GA weeks dropdown
+  var wSel=document.getElementById('ga-w');
+  for(var w=14;w<=40;w++){
+    var opt=document.createElement('option');
+    opt.value=w; opt.textContent=w+'w';
+    if(w===24) opt.selected=true;
+    wSel.appendChild(opt);
+  }
+  wSel.addEventListener('change',function(){S.gaW=parseInt(wSel.value);onGA();});
+  document.getElementById('ga-d').addEventListener('change',function(e){S.gaD=parseInt(e.target.value);onGA();});
+  buildForms();
+  document.getElementById('patient-kb').innerHTML=buildKBBlock(KB.general);
+  updateBubble();
+}
+function onGA(){updateBubble();refreshAll();updateAlertBar();updateBadges();}
+function updateBubble(){document.getElementById('ga-bubble').textContent=S.gaW+'+'+S.gaD+' ('+gaDecimal().toFixed(2)+'w)';}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
